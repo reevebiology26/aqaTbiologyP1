@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AQA Triple Biology Paper 1 Masterclass</title>
+    <title>AQA Triple Biology Paper 1 Masterclass (Gamified)</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -65,6 +65,54 @@
             0% { transform: translateY(-30px) rotate(0deg) scale(1); opacity: 1; }
             100% { transform: translateY(105vh) rotate(540deg) scale(0.7); opacity: 0; }
         }
+
+        /* Ladder Climber Animations */
+        @keyframes climberHop {
+            0% { transform: scale(1) translateY(0); }
+            45% { transform: scale(1.22, 0.9) translateY(-10px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+        @keyframes climberTumble {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-18deg) scale(1.1); }
+            55% { transform: rotate(18deg) scale(0.92); }
+            85% { transform: rotate(-8deg) scale(0.96); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+        .climber-wrapper {
+            transition: bottom 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .climber-wrapper.falling {
+            transition: bottom 0.68s cubic-bezier(0.55, 0.055, 0.675, 0.19);
+        }
+        .animate-hop { animation: climberHop 0.45s ease-out; }
+        .animate-tumble { animation: climberTumble 0.65s ease-in-out; }
+
+        /* Mix & Match Stepping Stone Crossing Animations */
+        @keyframes sinkHazard {
+            0% { transform: translate(-50%, 0) scale(1) rotate(0deg); opacity: 1; }
+            35% { transform: translate(-50%, -12px) scale(1.15) rotate(-14deg); opacity: 1; }
+            75% { transform: translate(-50%, 34px) scale(0.55) rotate(20deg); opacity: 0.35; }
+            100% { transform: translate(-50%, 42px) scale(0.25) rotate(28deg); opacity: 0; }
+        }
+        @keyframes rippleWave {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(-10px); }
+            100% { transform: translateX(0); }
+        }
+        .crossing-creature {
+            transition: left 0.48s cubic-bezier(0.34, 1.56, 0.64, 1), bottom 0.35s ease;
+        }
+        .animate-sink { animation: sinkHazard 0.72s ease-in forwards; }
+        .animate-ripple { animation: rippleWave 3.6s ease-in-out infinite; }
+
+        /* Live Growth Visual Transition */
+        @keyframes bloomPop {
+            0% { transform: scale(0.85); opacity: 0.7; }
+            60% { transform: scale(1.12); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-bloom-pop { animation: bloomPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
         .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
         .animate-shake { animation: shake 0.4s ease-in-out; }
@@ -146,7 +194,7 @@
         </div>
     </div>
 
-    <!-- SPLASH SCREEN (Original Triple Paper 1 Layout) -->
+    <!-- SPLASH SCREEN -->
     <div id="splash-screen" class="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center transition-opacity duration-700 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-emerald-50 via-white to-blue-50 p-2 overflow-hidden">
         <div class="text-center flex flex-col items-center w-full max-w-4xl my-auto">
             <div class="flex gap-2 mb-2">
@@ -158,7 +206,6 @@
             </h1>
             <p class="text-emerald-700 text-[10px] sm:text-xs font-bold tracking-widest uppercase mb-4 bg-emerald-100/50 px-3 py-1 rounded-full border border-emerald-200 shadow-sm">Created by Mr A Reeve | Higher Tier</p>
 
-            <!-- Unit Selection Grid (Compact to fit on one screen) -->
             <div class="w-full text-left px-2 max-w-3xl mx-auto">
                 <div class="flex items-center gap-2 mb-2"><i class="ph-bold ph-leaf text-blue-500 text-lg"></i> <h2 class="text-sm sm:text-base font-bold text-slate-700 border-b-2 border-blue-200 flex-grow pb-0.5">Triple Science Topics</h2></div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4" id="grid-paper2"></div>
@@ -184,13 +231,11 @@
                     </div>
                 </div>
 
-                <!-- Sound Toggle -->
                 <button onclick="toggleSound()" id="sound-toggle-btn" title="Toggle Sound Effects" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 p-2 rounded-xl transition-colors flex items-center justify-center cursor-pointer">
                     <i id="sound-icon" class="ph-bold ph-speaker-high text-base"></i>
                 </button>
             </div>
 
-            <!-- Live Biologist Rank, XP Bar & Dynamic Streak Counter -->
             <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
                 <div class="bg-slate-50 border border-slate-200 px-3.5 py-1.5 rounded-xl flex items-center gap-3 shadow-sm flex-grow md:flex-grow-0">
                     <div>
@@ -213,22 +258,21 @@
             </div>
         </div>
 
-        <!-- Horizontal Scrollable Activity Tabs -->
         <div class="flex overflow-x-auto bg-white scrollbar-hide border-t border-slate-100 shadow-[inset_0_-2px_4px_rgba(0,0,0,0.02)]">
             <div class="max-w-7xl mx-auto w-full flex px-2" id="activity-tabs"></div>
         </div>
     </header>
 
     <!-- MAIN CONTENT -->
-    <main class="flex-grow max-w-5xl mx-auto w-full p-4 sm:p-6 pb-32 hidden relative" id="main-content">
+    <main class="flex-grow max-w-6xl mx-auto w-full p-4 sm:p-6 pb-32 hidden relative" id="main-content">
 
-        <!-- 1. Mix & Match + Speed Stopwatch -->
+        <!-- 1. Mix & Match + Speed Stopwatch + Unit-Specific Crossing Arena -->
         <div id="tab-match" class="activity-content animate-fade-in">
             <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
                 <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
                     <div>
                         <h3 class="font-heading text-2xl font-bold text-slate-800 flex items-center gap-2"><i class="ph-fill ph-arrows-merge text-emerald-500"></i> Terminology Match <span class="text-sm font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded border border-emerald-200 ml-2">Round <span id="match-batch-label">1</span> of 2</span></h3>
-                        <p class="text-slate-500 text-sm mt-1">Tap a term, then tap its definition to link them. (First-attempt matches count on your report)</p>
+                        <p class="text-slate-500 text-sm mt-1">Tap a term, then tap its definition to hop across. (First-attempt matches count on your report)</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5 shrink-0">
                         <div class="bg-slate-100 border border-slate-200 px-3.5 py-2 rounded-full text-xs font-bold text-slate-700 flex items-center gap-1.5 shadow-sm">
@@ -236,12 +280,39 @@
                             <span id="match-timer">00:00</span>
                             <span id="match-best-badge" class="hidden ml-1 bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Best: --</span>
                         </div>
+                        <div class="bg-red-50 border border-red-200 px-3.5 py-2 rounded-full text-xs font-bold text-red-600 flex items-center gap-1.5 shadow-sm">
+                            <i class="ph-fill ph-warning-circle text-sm"></i>
+                            Falls: <span id="match-falls">0</span>
+                        </div>
                         <span class="text-sm font-bold bg-emerald-100 text-emerald-700 px-4 py-2 rounded-full flex items-center gap-2">
                             <span><span id="match-score">0</span> / <span id="match-total">16</span> 1st-Try</span>
                             <button onclick="resetMatch()" class="bg-emerald-200 hover:bg-emerald-300 p-1.5 rounded-md transition-colors shadow-sm ml-1 cursor-pointer" title="Reset Match"><i class="ph-bold ph-arrows-clockwise text-emerald-800"></i></button>
                         </span>
                     </div>
                 </div>
+
+                <!-- Unit-Specific Crossing Arena (8 platforms, clear surface line, sideways SVG creature) -->
+                <div id="match-crossing-arena" class="mb-6 rounded-2xl border-2 border-slate-200 overflow-hidden shadow-inner">
+                    <div id="match-crossing-bg" class="relative h-36 sm:h-40 w-full bg-gradient-to-b from-sky-200 via-sky-100 to-sky-200 transition-colors duration-500">
+                        <div id="match-crossing-waves" class="absolute bottom-0 inset-x-0 h-12 bg-gradient-to-b from-cyan-500 via-blue-600 to-blue-800 animate-ripple pointer-events-none"></div>
+                        <div id="match-crossing-surface" class="absolute bottom-12 inset-x-0 h-1 bg-white/90 shadow-[0_0_8px_rgba(255,255,255,0.95)] z-10 pointer-events-none"></div>
+
+                        <div id="match-bank-left" class="absolute left-0 bottom-0 top-14 w-12 sm:w-16 bg-emerald-700 border-r-2 border-emerald-900 rounded-tr-xl flex items-end justify-center pb-2 text-[10px] font-black uppercase tracking-wider text-white z-10">Start</div>
+                        <div id="match-bank-right" class="absolute right-0 bottom-0 top-14 w-12 sm:w-16 bg-emerald-700 border-l-2 border-emerald-900 rounded-tl-xl flex items-end justify-center pb-2 text-[10px] font-black uppercase tracking-wider text-amber-300 z-10">Goal</div>
+
+                        <div id="match-stones" class="absolute inset-x-12 sm:inset-x-16 bottom-10 flex items-center justify-around z-10"></div>
+
+                        <div id="match-crossing-creature" class="crossing-creature absolute z-20 -translate-x-1/2 flex flex-col items-center pointer-events-none" style="left: 7%; bottom: 48px;">
+                            <div id="match-crossing-speech" class="hidden mb-0.5 bg-white text-slate-900 text-[10px] font-black px-2 py-0.5 rounded-full shadow-md whitespace-nowrap"></div>
+                            <div id="match-crossing-avatar" class="w-12 h-10 flex items-center justify-center select-none drop-shadow-md"></div>
+                        </div>
+
+                        <div class="absolute top-2 inset-x-0 flex justify-center pointer-events-none z-20">
+                            <span id="match-crossing-status" class="bg-slate-900/75 text-white text-[11px] font-bold px-3 py-0.5 rounded-full backdrop-blur-sm">Match each pair to hop across!</span>
+                        </div>
+                    </div>
+                </div>
+
                 <div id="match-complete" class="hidden bg-emerald-50 border-2 border-emerald-500 text-emerald-700 p-8 rounded-xl text-center mb-6 shadow-sm">
                     <i class="ph-fill ph-check-circle text-5xl mb-2"></i>
                     <h4 class="font-heading text-2xl font-bold">All Pairs Matched!</h4>
@@ -254,83 +325,116 @@
             </div>
         </div>
 
-        <!-- 2. MCQ Engine (Equal-Length Options + First-Attempt Scoring + 50:50 + Ask Mr A Reeve + Boss Q) -->
+        <!-- 2. MCQ Engine + Unit-Specific Science Ladder Climber -->
         <div id="tab-mcq" class="activity-content animate-fade-in">
-            <div class="bg-slate-800 p-6 sm:p-8 rounded-2xl shadow-lg border border-slate-700 text-white max-w-3xl mx-auto">
-                <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-700 pb-4">
+            <div class="flex flex-col lg:flex-row gap-6 items-stretch max-w-6xl mx-auto">
+                <div class="flex-1 bg-slate-800 p-6 sm:p-8 rounded-2xl shadow-lg border border-slate-700 text-white">
+                    <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-700 pb-4">
+                        <div>
+                            <h3 class="font-heading text-2xl font-bold flex items-center gap-2"><i class="ph-fill ph-list-checks text-blue-400"></i> Higher Tier Concept Quiz</h3>
+                            <p class="text-slate-400 text-sm mt-1" id="mcq-subtitle">Every right answer climbs the ladder! One wrong answer tumbles you back to Level 0.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="usePhoneAFriend()" id="btn-phone-friend" class="bg-slate-700 hover:bg-slate-600 text-emerald-300 border border-emerald-400/50 px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer">
+                                <i class="ph-fill ph-phone-call text-base"></i> Ask Mr A Reeve (<span id="phone-count">3</span>)
+                            </button>
+                            <button onclick="useFiftyFifty()" id="btn-fifty-fifty" class="bg-blue-500/20 hover:bg-blue-500/35 text-blue-300 border border-blue-400/50 px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer">
+                                <i class="ph-bold ph-magic-wand text-base"></i> 50:50 Hint (<span id="fifty-count">3</span>)
+                            </button>
+                            <div class="text-left sm:text-right shrink-0 ml-1">
+                                <div class="text-xs text-slate-400 font-bold uppercase tracking-wider">1st-Attempt Score</div>
+                                <div class="text-3xl font-black text-blue-400 mt-1" id="mcq-progress">0 / 0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="phone-friend-box" class="hidden mb-5 p-4 sm:p-5 rounded-2xl bg-slate-900 border-2 border-emerald-400/80 flex items-center gap-4 animate-fade-in shadow-lg">
+                        <div id="phone-friend-graphic" class="bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 p-3 rounded-2xl shrink-0 flex flex-col items-center justify-center w-20 h-20">
+                            <svg id="phone-svg" class="w-10 h-10 text-emerald-400 animate-shake" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 24C12 16 20 12 32 12C44 12 52 16 52 24V28C52 30.2 50.2 32 48 32H42C39.8 32 38 30.2 38 28V24C34 23 30 23 26 24V28C26 30.2 24.2 32 22 32H16C13.8 32 12 30.2 12 28V24Z" fill="currentColor"/>
+                                <rect x="18" y="34" width="28" height="18" rx="5" fill="currentColor" fill-opacity="0.85"/>
+                                <circle cx="32" cy="43" r="4" fill="#0f172a"/>
+                            </svg>
+                            <span id="phone-ring-tag" class="text-[9px] font-black uppercase tracking-widest text-emerald-300 mt-1 animate-pulse">RINGING</span>
+                        </div>
+                        <div class="flex-grow">
+                            <div id="phone-friend-status" class="text-xs font-black uppercase tracking-wider text-emerald-400 mb-1">Calling Mr A Reeve (4 rings)...</div>
+                            <p id="phone-friend-msg" class="text-sm sm:text-base text-white font-medium leading-snug">Ring, ring... ring, ring... ring, ring... ring, ring...</p>
+                        </div>
+                        <button onclick="document.getElementById('phone-friend-box').classList.add('hidden')" class="text-slate-400 hover:text-white text-lg self-start cursor-pointer">
+                            <i class="ph-bold ph-x"></i>
+                        </button>
+                    </div>
+
+                    <div id="mcq-complete" class="hidden text-center py-10">
+                        <i class="ph-duotone ph-trophy text-7xl text-amber-400 mb-4 animate-bounce"></i>
+                        <h4 class="font-heading text-3xl font-bold text-white mb-2">All Concepts Completed!</h4>
+                        <p class="text-slate-300" id="mcq-final-summary">You worked through every question in this unit.</p>
+                    </div>
+
+                    <div id="mcq-retry-screen" class="hidden text-center py-10">
+                        <i class="ph-duotone ph-arrow-counter-clockwise text-7xl text-amber-400 mb-4"></i>
+                        <h4 class="font-heading text-3xl font-bold text-white mb-2">Practice Review Round</h4>
+                        <p class="text-slate-300 mb-6">You have <span id="mcq-retry-count" class="font-bold text-white text-xl">0</span> missed questions to practise (0 extra scorecard marks).</p>
+                        <button onclick="startMCQRetry()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-xl shadow-md transition-colors inline-flex items-center gap-2 cursor-pointer">
+                            <i class="ph-bold ph-arrows-clockwise text-xl"></i> Practise Wrong Answers
+                        </button>
+                    </div>
+
+                    <div id="mcq-container">
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <div id="quiz-retry-badge" class="hidden inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-blue-500/20 text-blue-300 border border-blue-400/40 px-3 py-1 rounded-full">
+                                <i class="ph-bold ph-arrows-clockwise"></i> Practice Review (0 Marks — Already Attempted)
+                            </div>
+                            <div id="quiz-boss-badge" class="hidden inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-500 text-white border border-amber-200/60 px-3.5 py-1 rounded-full shadow-md">
+                                <i class="ph-fill ph-crown"></i> Boss Question (+3 Streak Bonus!)
+                            </div>
+                        </div>
+                        <h4 class="text-lg sm:text-xl font-medium mb-8 leading-relaxed text-slate-100" id="mcq-question">Loading...</h4>
+                        <div class="space-y-4" id="mcq-options"></div>
+                    </div>
+                </div>
+
+                <!-- Right: Unit-Specific Science Ladder Climber -->
+                <div class="w-full lg:w-72 shrink-0 bg-slate-900 p-5 rounded-2xl border-2 border-emerald-500/50 shadow-xl flex flex-col justify-between text-white">
                     <div>
-                        <h3 class="font-heading text-2xl font-bold flex items-center gap-2"><i class="ph-fill ph-list-checks text-blue-400"></i> Higher Tier Concept Quiz</h3>
-                        <p class="text-slate-400 text-sm mt-1" id="mcq-subtitle">Wrong answers roll around for practice, while first-attempt answers count on your scorecard.</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="usePhoneAFriend()" id="btn-phone-friend" class="bg-slate-700 hover:bg-slate-600 text-emerald-300 border border-emerald-400/50 px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer">
-                            <i class="ph-fill ph-phone-call text-base"></i> Ask Mr A Reeve (<span id="phone-count">3</span>)
-                        </button>
-                        <button onclick="useFiftyFifty()" id="btn-fifty-fifty" class="bg-blue-500/20 hover:bg-blue-500/35 text-blue-300 border border-blue-400/50 px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer">
-                            <i class="ph-bold ph-magic-wand text-base"></i> 50:50 Hint (<span id="fifty-count">3</span>)
-                        </button>
-                        <div class="text-left sm:text-right shrink-0 ml-1">
-                            <div class="text-xs text-slate-400 font-bold uppercase tracking-wider">1st-Attempt Score</div>
-                            <div class="text-3xl font-black text-blue-400 mt-1" id="mcq-progress">0 / 0</div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-heading font-bold text-lg text-emerald-400 flex items-center gap-1.5">
+                                <i class="ph-fill ph-ladder"></i> Science Ladder
+                            </h3>
+                            <span id="climber-best-badge" class="text-[11px] font-bold bg-slate-800 text-amber-300 px-2.5 py-1 rounded-lg border border-slate-700">Best: Lvl 0</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-300 mb-3 bg-slate-800/90 px-3 py-2 rounded-xl border border-slate-700">
+                            <span>Current Level:</span>
+                            <span id="climber-level-text" class="text-emerald-400 text-sm font-black">Level 0 / 10</span>
                         </div>
                     </div>
-                </div>
 
-                <!-- Ask Mr A Reeve Display Banner -->
-                <div id="phone-friend-box" class="hidden mb-5 p-4 sm:p-5 rounded-2xl bg-slate-900 border-2 border-emerald-400/80 flex items-center gap-4 animate-fade-in shadow-lg">
-                    <div id="phone-friend-graphic" class="bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 p-3 rounded-2xl shrink-0 flex flex-col items-center justify-center w-20 h-20">
-                        <svg id="phone-svg" class="w-10 h-10 text-emerald-400 animate-shake" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 24C12 16 20 12 32 12C44 12 52 16 52 24V28C52 30.2 50.2 32 48 32H42C39.8 32 38 30.2 38 28V24C34 23 30 23 26 24V28C26 30.2 24.2 32 22 32H16C13.8 32 12 30.2 12 28V24Z" fill="currentColor"/>
-                            <rect x="18" y="34" width="28" height="18" rx="5" fill="currentColor" fill-opacity="0.85"/>
-                            <circle cx="32" cy="43" r="4" fill="#0f172a"/>
-                        </svg>
-                        <span id="phone-ring-tag" class="text-[9px] font-black uppercase tracking-widest text-emerald-300 mt-1 animate-pulse">RINGING</span>
-                    </div>
-                    <div class="flex-grow">
-                        <div id="phone-friend-status" class="text-xs font-black uppercase tracking-wider text-emerald-400 mb-1">Calling Mr A Reeve (4 rings)...</div>
-                        <p id="phone-friend-msg" class="text-sm sm:text-base text-white font-medium leading-snug">Ring, ring... ring, ring... ring, ring... ring, ring...</p>
-                    </div>
-                    <button onclick="document.getElementById('phone-friend-box').classList.add('hidden')" class="text-slate-400 hover:text-white text-lg self-start cursor-pointer">
-                        <i class="ph-bold ph-x"></i>
-                    </button>
-                </div>
-
-                <div id="mcq-complete" class="hidden text-center py-10">
-                    <i class="ph-duotone ph-trophy text-7xl text-amber-400 mb-4 animate-bounce"></i>
-                    <h4 class="font-heading text-3xl font-bold text-white mb-2">All Concepts Completed!</h4>
-                    <p class="text-slate-300" id="mcq-final-summary">You worked through every question in this unit.</p>
-                </div>
-
-                <!-- RETRY SCREEN -->
-                <div id="mcq-retry-screen" class="hidden text-center py-10">
-                    <i class="ph-duotone ph-arrow-counter-clockwise text-7xl text-amber-400 mb-4"></i>
-                    <h4 class="font-heading text-3xl font-bold text-white mb-2">Practice Review Round</h4>
-                    <p class="text-slate-300 mb-6">You have <span id="mcq-retry-count" class="font-bold text-white text-xl">0</span> missed questions to practise (0 extra scorecard marks).</p>
-                    <button onclick="startMCQRetry()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-xl shadow-md transition-colors inline-flex items-center gap-2 cursor-pointer">
-                        <i class="ph-bold ph-arrows-clockwise text-xl"></i> Practise Wrong Answers
-                    </button>
-                </div>
-
-                <div id="mcq-container">
-                    <div class="flex flex-wrap gap-2 mb-4">
-                        <div id="quiz-retry-badge" class="hidden inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-blue-500/20 text-blue-300 border border-blue-400/40 px-3 py-1 rounded-full">
-                            <i class="ph-bold ph-arrows-clockwise"></i> Practice Review (0 Marks — Already Attempted)
+                    <div class="relative w-full h-[360px] bg-gradient-to-t from-slate-800 via-slate-800/80 to-emerald-500/10 rounded-2xl border border-slate-700 overflow-hidden shadow-inner">
+                        <div class="absolute top-2 inset-x-0 flex items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-amber-300 z-10">
+                            <i class="ph-fill ph-crown text-sm text-amber-400"></i> Summit (Lvl 10)
                         </div>
-                        <div id="quiz-boss-badge" class="hidden inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-500 text-white border border-amber-200/60 px-3.5 py-1 rounded-full shadow-md">
-                            <i class="ph-fill ph-crown"></i> Boss Question (+3 Streak Bonus!)
+                        <div class="absolute inset-y-4 left-1/2 -translate-x-10 w-2.5 bg-gradient-to-r from-amber-700 via-amber-500 to-amber-700 rounded-full shadow-md"></div>
+                        <div class="absolute inset-y-4 left-1/2 w-2.5 bg-gradient-to-r from-amber-700 via-amber-500 to-amber-700 rounded-full shadow-md" style="transform: translateX(30px);"></div>
+                        <div id="ladder-rungs" class="absolute inset-0"></div>
+                        <div id="climber-creature" class="climber-wrapper absolute left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none" style="bottom: 4%;">
+                            <div id="climber-speech" class="hidden mb-1 bg-white text-slate-900 text-[10px] font-black px-2.5 py-0.5 rounded-full shadow-md whitespace-nowrap"></div>
+                            <div id="climber-avatar" class="w-12 h-12 rounded-2xl bg-emerald-600 border-2 border-amber-300 shadow-[0_0_18px_rgba(16,185,129,0.45)] flex items-center justify-center text-2xl select-none">🔬</div>
                         </div>
                     </div>
-                    <h4 class="text-lg sm:text-xl font-medium mb-8 leading-relaxed text-slate-100" id="mcq-question">Loading...</h4>
-                    <div class="space-y-4" id="mcq-options"></div>
+
+                    <div id="climber-status" class="mt-3 text-center text-xs font-semibold text-slate-300 bg-slate-800/80 py-2 px-3 rounded-xl border border-slate-700">
+                        Answer correctly to climb to Level 1!
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- 3. Long Answers (Dictation + Skip/Prev + Scaffold Clue + Honesty Check + Reflection Bonus) -->
+        <!-- 3. Long Answers (Unit-Specific Live Growth Visual + Keyword Power-Ups) -->
         <div id="tab-long" class="activity-content animate-fade-in">
             <div class="mb-6 border-b border-slate-200 pb-4">
                 <h3 class="font-heading text-2xl font-bold text-slate-800 flex items-center gap-2"><i class="ph-fill ph-pen-nib text-amber-500"></i> The Book of Knowledge</h3>
-                <p class="text-slate-500 text-sm mt-1">Type, dictate, or skip between questions. Mark yourself honestly against the perfect model to secure your score.</p>
+                <p class="text-slate-500 text-sm mt-1">Type or dictate to grow your unit visual every 4 words and unlock key scientific terms! Mark yourself honestly against the model answer.</p>
             </div>
             <div id="long-list" class="space-y-8"></div>
         </div>
@@ -353,7 +457,7 @@
         <div id="tab-resources" class="activity-content animate-fade-in">
             <div class="mb-6 border-b border-slate-200 pb-4">
                 <h3 class="font-heading text-2xl font-bold text-slate-800 flex items-center gap-2"><i class="ph-fill ph-video-camera text-emerald-600"></i> Next Steps &amp; Triple Paper 1 Links</h3>
-                <p id="resources-intro" class="text-slate-500 text-sm mt-1">Reflect on what you could do better to earn up to +6 bonus marks and unlock unit-tailored Freesciencelessons Required Practicals (including Triple-only practicals), BBC Bitesize Triple Biology, AQA 8461 Paper 1 Past Papers, and the Whole of Paper 1 video.</p>
+                <p id="resources-intro" class="text-slate-500 text-sm mt-1">Reflect on what you could do better to earn up to +6 bonus marks and unlock unit-tailored Freesciencelessons Required Practicals, BBC Bitesize Triple Biology, AQA 8461 Paper 1 Past Papers, and the Whole of Paper 1 video.</p>
             </div>
 
             <div id="action-plan-section" class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 mb-6">
@@ -365,12 +469,10 @@
                         <input type="checkbox" id="chk-pastPapers" onchange="toggleAction('pastPapers')" class="w-5 h-5 accent-emerald-600 rounded">
                         <span class="font-medium text-slate-700">Complete AQA Triple Biology (8461) Paper 1 past paper questions</span>
                     </label>
-
                     <label class="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-slate-50">
                         <input type="checkbox" id="chk-rewatchPAGs" onchange="toggleAction('rewatchPAGs')" class="w-5 h-5 accent-emerald-600 rounded">
                         <span class="font-medium text-slate-700">Watch the Freesciencelessons Triple Required Practical videos for Paper 1</span>
                     </label>
-
                     <div class="p-2 rounded-lg hover:bg-slate-50">
                         <label class="flex items-center gap-3 cursor-pointer">
                             <input type="checkbox" id="chk-flashcards" onchange="toggleAction('flashcards')" class="w-5 h-5 accent-emerald-600 rounded">
@@ -380,7 +482,6 @@
                             <input type="text" id="val-flashcards" placeholder="Which topic or question will you make flashcards for?" class="w-full sm:w-2/3 p-2.5 border border-slate-300 rounded-lg outline-none focus:border-emerald-500 text-sm bg-white">
                         </div>
                     </div>
-
                     <div class="p-2 rounded-lg hover:bg-slate-50">
                         <label class="flex items-center gap-3 cursor-pointer">
                             <input type="checkbox" id="chk-glossary" onchange="toggleAction('glossary')" class="w-5 h-5 accent-emerald-600 rounded">
@@ -390,7 +491,6 @@
                             <input type="text" id="val-glossary" placeholder="List 3 keywords you need to learn..." class="w-full sm:w-2/3 p-2.5 border border-slate-300 rounded-lg outline-none focus:border-emerald-500 text-sm bg-white">
                         </div>
                     </div>
-
                     <div class="p-2 rounded-lg hover:bg-slate-50">
                         <label class="flex items-center gap-3 cursor-pointer">
                             <input type="checkbox" id="chk-copyWork" onchange="toggleAction('copyWork')" class="w-5 h-5 accent-emerald-600 rounded">
@@ -401,7 +501,6 @@
                             <input type="date" id="val-copyDate" class="w-full sm:w-1/3 p-2.5 border border-slate-300 rounded-lg outline-none focus:border-emerald-500 text-sm text-slate-600 bg-white">
                         </div>
                     </div>
-
                     <div class="p-2 rounded-lg hover:bg-slate-50">
                         <label class="flex items-center gap-3 cursor-pointer">
                             <input type="checkbox" id="chk-seeTeacher" onchange="toggleAction('seeTeacher')" class="w-5 h-5 accent-emerald-600 rounded">
@@ -411,7 +510,6 @@
                             <input type="date" id="val-seeTeacher" class="w-full sm:w-1/3 p-2.5 border border-slate-300 rounded-lg outline-none focus:border-emerald-500 text-sm text-slate-600 bg-white">
                         </div>
                     </div>
-
                     <label class="flex items-center gap-3 cursor-pointer mt-4 pt-4 border-t border-slate-200 p-2">
                         <input type="checkbox" id="chk-none" onchange="toggleAction('none')" class="w-5 h-5 accent-red-600 rounded">
                         <span class="font-bold text-slate-400">None of the above</span>
@@ -423,41 +521,31 @@
                 </button>
             </div>
 
-            <!-- Unlocked Links Grid (Dynamically Tailored per Triple Unit) -->
             <div id="resources-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 hidden">
-                <!-- Card 1: Unit-Specific Freesciencelessons Triple Required Practicals -->
                 <a id="res-link-practical" href="https://www.youtube.com/results?search_query=freesciencelessons+aqa+triple+biology+paper+1+required+practicals" target="_blank" rel="noopener noreferrer" class="bg-white p-6 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 transition-all group shadow-sm flex flex-col items-center text-center">
                     <div class="bg-emerald-100 p-4 rounded-full mb-4 text-emerald-600 group-hover:scale-110 transition-transform"><i class="ph-fill ph-flask text-4xl"></i></div>
                     <h4 id="res-title-practical" class="font-heading font-bold text-xl mb-2 text-slate-800">Freesciencelessons: Required Practical</h4>
                     <p id="res-desc-practical" class="text-sm text-slate-500 mb-4">Watch the Freesciencelessons required practical walkthroughs for this Triple Biology unit.</p>
                     <span class="text-emerald-600 font-bold text-sm uppercase tracking-wider flex items-center gap-1 mt-auto">Watch Practical Videos <i class="ph-bold ph-arrow-up-right"></i></span>
                 </a>
-
-                <!-- Card 2: Unit-Specific BBC Bitesize AQA Triple Biology -->
                 <a id="res-link-bitesize" href="https://www.bbc.co.uk/bitesize/examspecs/zpgcbk7" target="_blank" rel="noopener noreferrer" class="bg-white p-6 rounded-2xl border-2 border-slate-200 hover:border-teal-500 transition-all group shadow-sm flex flex-col items-center text-center">
                     <div class="bg-teal-100 p-4 rounded-full mb-4 text-teal-600 group-hover:scale-110 transition-transform"><i class="ph-fill ph-book-open-text text-4xl"></i></div>
                     <h4 id="res-title-bitesize" class="font-heading font-bold text-xl mb-2 text-slate-800">BBC Bitesize: Triple Biology Unit</h4>
                     <p id="res-desc-bitesize" class="text-sm text-slate-500 mb-4">Read the AQA Separate Science (Triple) BBC Bitesize revision notes, diagrams, and Higher Tier tests.</p>
                     <span class="text-teal-600 font-bold text-sm uppercase tracking-wider flex items-center gap-1 mt-auto">Open BBC Bitesize <i class="ph-bold ph-arrow-up-right"></i></span>
                 </a>
-
-                <!-- Card 3: AQA Triple Biology (8461) Paper 1 Past Papers -->
                 <a href="https://www.aqa.org.uk/subjects/science/gcse/biology-8461/assessment-resources?f.Component%7C7=Paper+1" target="_blank" rel="noopener noreferrer" class="bg-white p-6 rounded-2xl border-2 border-slate-200 hover:border-blue-500 transition-all group shadow-sm flex flex-col items-center text-center">
                     <div class="bg-blue-100 p-4 rounded-full mb-4 text-blue-600 group-hover:scale-110 transition-transform"><i class="ph-fill ph-exam text-4xl"></i></div>
                     <h4 class="font-heading font-bold text-xl mb-2 text-slate-800">AQA Triple Biology (8461) Paper 1 Past Papers</h4>
                     <p class="text-sm text-slate-500 mb-4">Official AQA Separate Science Biology Paper 1 Higher Tier question papers, mark schemes, and examiner reports.</p>
                     <span class="text-blue-600 font-bold text-sm uppercase tracking-wider flex items-center gap-1 mt-auto">Open Paper 1 Past Papers <i class="ph-bold ph-arrow-up-right"></i></span>
                 </a>
-
-                <!-- Card 4: Whole of Paper 1 Biology Video -->
                 <a href="https://youtu.be/JSU_TLLjR-8?is=ogSD7z6wtMIaC5Vi" target="_blank" rel="noopener noreferrer" class="bg-white p-6 rounded-2xl border-2 border-slate-200 hover:border-rose-500 transition-all group shadow-sm flex flex-col items-center text-center">
                     <div class="bg-rose-100 p-4 rounded-full mb-4 text-rose-600 group-hover:scale-110 transition-transform"><i class="ph-fill ph-youtube-logo text-4xl"></i></div>
                     <h4 class="font-heading font-bold text-xl mb-2 text-slate-800">Whole of Paper 1 Biology Revision</h4>
                     <p class="text-sm text-slate-500 mb-4">Complete video revision covering Cell Biology, Organisation, Infection &amp; Response, and Bioenergetics.</p>
                     <span class="text-rose-600 font-bold text-sm uppercase tracking-wider flex items-center gap-1 mt-auto">Watch Paper 1 Video <i class="ph-bold ph-arrow-up-right"></i></span>
                 </a>
-
-                <!-- Card 5: Official AQA Triple Biology Specification (Flashcard Guide) -->
                 <a href="https://www.aqa.org.uk/subjects/science/gcse/biology-8461/specification/subject-content" target="_blank" rel="noopener noreferrer" class="bg-white p-6 rounded-2xl border-2 border-slate-200 hover:border-purple-500 transition-all group shadow-sm flex flex-col items-center text-center md:col-span-2">
                     <div class="bg-purple-100 p-4 rounded-full mb-4 text-purple-600 group-hover:scale-110 transition-transform"><i class="ph-fill ph-cards text-4xl"></i></div>
                     <h4 class="font-heading font-bold text-xl mb-2 text-slate-800">AQA Triple Biology (8461) Specification</h4>
@@ -519,7 +607,6 @@
                     <div class="text-xl font-black text-emerald-700">+<span id="dash-bonus">0</span> <span class="text-sm font-semibold text-emerald-600">/ 6</span></div>
                 </div>
 
-                <!-- Unit Trophy Shelf -->
                 <div class="mb-8 relative z-10">
                     <div class="flex items-center justify-between mb-3">
                         <h4 class="font-heading font-bold text-lg text-slate-800 flex items-center gap-2">
@@ -633,7 +720,6 @@
                     </div>
                 </div>
 
-                <!-- Single Long-Answer Improvement Goal -->
                 <div id="sc-long-imp-box" class="hidden pt-2.5 border-t border-slate-200">
                     <div class="flex justify-between items-center text-xs mb-1">
                         <span class="text-emerald-700 font-bold uppercase">Improvement Goal:</span>
@@ -649,7 +735,6 @@
                     </div>
                 </div>
 
-                <!-- Action Plan Breakdown -->
                 <div class="pt-2.5 border-t border-slate-200">
                     <div class="flex justify-between items-center text-xs mb-1.5">
                         <span class="text-slate-700 font-bold uppercase">Next Steps Action Plan:</span>
@@ -691,13 +776,9 @@
                     const AudioContext = window.AudioContext || window.webkitAudioContext;
                     audioCtx = new AudioContext();
                 }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
                 return audioCtx;
-            } catch (e) {
-                return null;
-            }
+            } catch (e) { return null; }
         }
 
         document.addEventListener('pointerdown', () => { ensureAudioReady(); }, { passive: true });
@@ -707,17 +788,13 @@
             soundEnabled = !soundEnabled;
             const icon = document.getElementById('sound-icon');
             icon.className = soundEnabled ? "ph-bold ph-speaker-high text-base" : "ph-bold ph-speaker-slash text-base text-red-500";
-            if (soundEnabled) {
-                ensureAudioReady();
-                playLabSound('correct');
-            }
+            if (soundEnabled) { ensureAudioReady(); playLabSound('correct'); }
         }
 
         function playLabSound(type) {
             if (!soundEnabled) return;
             const ctx = ensureAudioReady();
             if (!ctx) return;
-
             try {
                 const now = ctx.currentTime;
                 const osc = ctx.createOscillator();
@@ -731,51 +808,67 @@
                     osc.frequency.setValueAtTime(659.25, now + 0.09);
                     gain.gain.setValueAtTime(0.18, now);
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-                    osc.start(now);
-                    osc.stop(now + 0.29);
+                    osc.start(now); osc.stop(now + 0.29);
                 } else if (type === 'error') {
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(190, now);
                     osc.frequency.linearRampToValueAtTime(140, now + 0.22);
                     gain.gain.setValueAtTime(0.18, now);
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-                    osc.start(now);
-                    osc.stop(now + 0.25);
+                    osc.start(now); osc.stop(now + 0.25);
                 } else if (type === 'ring') {
                     const ringOffsets = [0, 0.62, 1.24, 1.86];
                     ringOffsets.forEach(offset => {
-                        const o1 = ctx.createOscillator();
-                        const o2 = ctx.createOscillator();
-                        const g = ctx.createGain();
-                        o1.type = 'sine';
-                        o2.type = 'sine';
+                        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+                        o1.type = 'sine'; o2.type = 'sine';
                         o1.frequency.setValueAtTime(400, now + offset);
                         o2.frequency.setValueAtTime(450, now + offset);
-                        o1.connect(g);
-                        o2.connect(g);
-                        g.connect(ctx.destination);
+                        o1.connect(g); o2.connect(g); g.connect(ctx.destination);
                         g.gain.setValueAtTime(0.12, now + offset);
                         g.gain.setValueAtTime(0.12, now + offset + 0.34);
                         g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.40);
-                        o1.start(now + offset);
-                        o2.start(now + offset);
-                        o1.stop(now + offset + 0.41);
-                        o2.stop(now + offset + 0.41);
+                        o1.start(now + offset); o2.start(now + offset);
+                        o1.stop(now + offset + 0.41); o2.stop(now + offset + 0.41);
                     });
                 } else if (type === 'fanfare') {
-                    const notes = [523.25, 659.25, 783.99, 1046.5];
-                    notes.forEach((freq, idx) => {
-                        const o = ctx.createOscillator();
-                        const g = ctx.createGain();
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                        const o = ctx.createOscillator(), g = ctx.createGain();
                         o.type = 'sine';
                         o.frequency.setValueAtTime(freq, now + idx * 0.09);
-                        o.connect(g);
-                        g.connect(ctx.destination);
+                        o.connect(g); g.connect(ctx.destination);
                         g.gain.setValueAtTime(0.16, now + idx * 0.09);
                         g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.35);
-                        o.start(now + idx * 0.09);
-                        o.stop(now + idx * 0.09 + 0.36);
+                        o.start(now + idx * 0.09); o.stop(now + idx * 0.09 + 0.36);
                     });
+                } else if (type === 'jump') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(currentUnitId === 't2' ? 240 : 190, now);
+                    osc.frequency.exponentialRampToValueAtTime(currentUnitId === 't2' ? 460 : 510, now + 0.14);
+                    osc.frequency.exponentialRampToValueAtTime(340, now + 0.24);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                    osc.start(now); osc.stop(now + 0.27);
+                } else if (type === 'fall') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(620, now);
+                    osc.frequency.exponentialRampToValueAtTime(130, now + 0.55);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+                    osc.start(now); osc.stop(now + 0.6);
+
+                    try {
+                        if ('speechSynthesis' in window) {
+                            window.speechSynthesis.cancel();
+                            const screamText = currentUnitId === 't1' ? 'Nooooo! My slide!' :
+                                               currentUnitId === 't2' ? 'Oh nooooo!' :
+                                               currentUnitId === 't3' ? 'Nooooo! Contaminated!' : 'Nooooo!';
+                            const utter = new SpeechSynthesisUtterance(screamText);
+                            utter.lang = 'en-GB';
+                            utter.pitch = 1.35;
+                            utter.rate = 0.82;
+                            window.speechSynthesis.speak(utter);
+                        }
+                    } catch (err) {}
                 }
             } catch (e) {}
         }
@@ -797,11 +890,7 @@
         function generateMrReeveHint(questionObj) {
             const qText = questionObj.q.toLowerCase();
             const ansText = questionObj.options[questionObj.ans];
-            const keywords = ansText
-                .replace(/[()→+²]/g, ' ')
-                .split(/\s+/)
-                .filter(w => w.length > 4 && !['which', 'there', 'their', 'about', 'cause', 'makes', 'using', 'into', 'from', 'with', 'that', 'this', 'cells', 'blood', 'water', 'plant', 'plants', 'they'].includes(w.toLowerCase()));
-
+            const keywords = ansText.replace(/[()→+²]/g, ' ').split(/\s+/).filter(w => w.length > 4 && !['which', 'there', 'their', 'about', 'cause', 'makes', 'using', 'into', 'from', 'with', 'that', 'this', 'cells', 'blood', 'water', 'plant', 'plants', 'they'].includes(w.toLowerCase()));
             if (qText.includes('formula') || qText.includes('calculate') || qText.includes('inverse square') || qText.includes('temperature')) {
                 return `Mr A Reeve says: "Think carefully about the exact Higher Tier formula, number, or safety temperature — double-check the units and relationships!"`;
             }
@@ -810,15 +899,14 @@
             }
             if (keywords.length > 0) {
                 const clueWord = keywords[0].replace(/[^a-zA-Z0-9⁺⁻]/g, '');
-                const firstLetter = clueWord.charAt(0).toUpperCase();
-                return `Mr A Reeve says: "Focus on the option involving the key biological term starting with '${firstLetter}...' (${clueWord.length} letters) — eliminate the distractors first!"`;
+                return `Mr A Reeve says: "Focus on the option involving the key biological term starting with '${clueWord.charAt(0).toUpperCase()}...' (${clueWord.length} letters) — eliminate the distractors first!"`;
             }
             return `Mr A Reeve says: "Read the question stem again carefully — rule out the two options that describe a different biological mechanism!"`;
         }
 
         /**
          * ==========================================
-         * DATA STRUCTURE (ALL QUIZ OPTIONS BALANCED IN LENGTH + LONG ANSWER SCAFFOLDS)
+         * DATA STRUCTURE (AQA TRIPLE BIOLOGY PAPER 1)
          * ==========================================
          */
         const APP_DATA = {
@@ -1069,7 +1157,6 @@
             }
         };
 
-        // Unit-Tailored Freesciencelessons Triple Required Practicals & BBC Bitesize Triple Biology Links
         const UNIT_TAILORED_LINKS = {
             t1: {
                 practicalTitle: "FSL Triple Practicals: Microscopy, Microbiology & Osmosis",
@@ -1114,63 +1201,32 @@
         };
 
         const TAB_ORDER = ['t1', 't2', 't3', 't4', 'maths'];
+        const LADDER_MAX_LEVEL = 10;
 
-        /**
-         * ==========================================
-         * STATE MANAGEMENT
-         * ==========================================
-         */
         let currentUnitId = null;
         let currentActivity = null;
         let currentStreak = 0;
         let activeDictationId = null;
         let dictationRecognition = null;
         let selectedAvatarIcon = 'ph-microscope';
-
         let state = {};
 
         function triggerLockedInOverlay() {
-            playLabSound('fanfare');
-            triggerCelebrationBurst();
+            playLabSound('fanfare'); triggerCelebrationBurst();
             const overlay = document.getElementById('locked-in-overlay');
             const content = document.getElementById('locked-in-content');
-
-            overlay.classList.remove('hidden');
-            overlay.classList.add('flex');
-
+            overlay.classList.remove('hidden'); overlay.classList.add('flex');
+            setTimeout(() => { content.classList.remove('scale-0', 'opacity-0'); content.classList.add('animate-lock-in'); }, 50);
             setTimeout(() => {
-                content.classList.remove('scale-0', 'opacity-0');
-                content.classList.add('animate-lock-in');
-            }, 50);
-
-            setTimeout(() => {
-                content.classList.remove('animate-lock-in');
-                content.classList.add('scale-0', 'opacity-0');
-                setTimeout(() => {
-                    overlay.classList.add('hidden');
-                    overlay.classList.remove('flex');
-                }, 500);
+                content.classList.remove('animate-lock-in'); content.classList.add('scale-0', 'opacity-0');
+                setTimeout(() => { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }, 500);
             }, 2600);
         }
 
         function initState() {
             TAB_ORDER.forEach(id => {
                 const unitData = APP_DATA[id];
-                const defaultActionState = {
-                    pastPapers: false,
-                    rewatchPAGs: false,
-                    flashcards: false,
-                    glossary: false,
-                    copyWork: false,
-                    seeTeacher: false,
-                    none: false,
-                    flashcardTopic: "",
-                    glossaryWords: "",
-                    copyWho: "",
-                    copyDate: "",
-                    teacherDate: "",
-                    submitted: false
-                };
+                const defaultActionState = { pastPapers: false, rewatchPAGs: false, flashcards: false, glossary: false, copyWork: false, seeTeacher: false, none: false, flashcardTopic: "", glossaryWords: "", copyWho: "", copyDate: "", teacherDate: "", submitted: false };
 
                 if (unitData.type === 'standard') {
                     const bossIdx = Math.floor(Math.random() * unitData.mcq.length);
@@ -1181,58 +1237,28 @@
                     });
 
                     state[id] = {
-                        matchBatchIndex: 0,
-                        matchCompleted: [],
-                        matchScoredIds: [],
-                        matchMissedIds: [],
-                        matchTimerInterval: null,
-                        matchRoundStart: 0,
-                        matchBestTime: null,
-                        mcqQueue: randomizedMCQ,
-                        mcqRetryQueue: [],
-                        mcqTotal: unitData.mcq.length,
-                        mcqCorrect: 0,
-                        mcqIsRetryRound: false,
-                        mcqActiveQuestion: null,
-                        hintsLeft: 3,
-                        hintUsedThisQ: false,
-                        phoneLeft: 3,
-                        phoneUsedThisQ: false,
-                        bossDefeated: false,
-                        longScores: {},
-                        longAnswersText: {},
-                        longActiveIdx: 0,
-                        pendingHonestyScore: null,
-                        cluesLeft: 3,
-                        clueUsedOn: {},
-                        cluePlaced: {},
-                        clueSelectedWord: null,
-                        clueSelectedEl: null,
-                        improvements: {},
-                        improvementClaimed: {},
+                        matchBatchIndex: 0, matchCompleted: [], matchScoredIds: [], matchMissedIds: [],
+                        matchTimerInterval: null, matchRoundStart: 0, matchBestTime: null,
+                        matchFalls: 0, crossingStep: 0,
+                        mcqQueue: randomizedMCQ, mcqRetryQueue: [], mcqTotal: unitData.mcq.length,
+                        mcqCorrect: 0, mcqIsRetryRound: false, mcqActiveQuestion: null,
+                        hintsLeft: 3, hintUsedThisQ: false, phoneLeft: 3, phoneUsedThisQ: false, bossDefeated: false,
+                        ladderLevel: 0, ladderBest: 0,
+                        longScores: {}, longAnswersText: {}, longActiveIdx: 0, pendingHonestyScore: null,
+                        cluesLeft: 3, clueUsedOn: {}, cluePlaced: {}, clueSelectedWord: null, clueSelectedEl: null,
+                        improvements: {}, improvementClaimed: {}, foundKeywords: {},
                         actionState: defaultActionState
                     };
                     state[id].matchQs = shuffleArray([...unitData.match].map((m, i) => ({ t: m.q, i })));
                     state[id].matchAs = shuffleArray([...unitData.match].map((m, i) => ({ t: m.a, i })));
-                    state[id].matchSelQ = null;
-                    state[id].matchSelA = null;
+                    state[id].matchSelQ = null; state[id].matchSelA = null;
                 } else if (unitData.type === 'maths') {
-                    state[id] = {
-                        correct: 0,
-                        answers: {},
-                        submitted: {},
-                        actionState: defaultActionState
-                    };
+                    state[id] = { correct: 0, answers: {}, submitted: {}, actionState: defaultActionState };
                 }
             });
             renderSplashMenu();
         }
 
-        /**
-         * ==========================================
-         * UTILITIES & UI
-         * ==========================================
-         */
         function shuffleArray(array) {
             for (let i = array.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -1256,22 +1282,15 @@
         function getUnitScoreSummary(unitId) {
             const data = APP_DATA[unitId];
             const s = state[unitId];
-            let currentTotal = 0;
-            let possibleTotal = 0;
+            let currentTotal = 0, possibleTotal = 0;
 
             if (data.type === 'standard') {
                 currentTotal += s.matchScoredIds.length + s.mcqCorrect;
                 possibleTotal += data.match.length + s.mcqTotal;
-
-                let longBase = 0;
-                let longMax = 0;
-                data.long.forEach((l, i) => {
-                    longBase += (s.longScores[i] || 0);
-                    longMax += l.maxMarks;
-                });
+                let longBase = 0, longMax = 0;
+                data.long.forEach((l, i) => { longBase += (s.longScores[i] || 0); longMax += l.maxMarks; });
                 const longImpBonus = Object.values(s.improvementClaimed).filter(Boolean).length * 2;
-                const longTotal = Math.min(longMax, longBase + longImpBonus);
-                currentTotal += longTotal;
+                currentTotal += Math.min(longMax, longBase + longImpBonus);
                 possibleTotal += longMax;
             } else {
                 currentTotal = s.correct;
@@ -1304,41 +1323,25 @@
             const fireBadge = document.getElementById('streak-fire-badge');
 
             if (isCorrect) {
-                currentStreak += bonusAmount;
-                playLabSound('correct');
+                currentStreak += bonusAmount; playLabSound('correct');
                 banner.classList.add('streak-glow', 'bg-emerald-50');
-                banner.classList.remove('animate-streak-pop');
-                void banner.offsetWidth;
+                banner.classList.remove('animate-streak-pop'); void banner.offsetWidth;
                 banner.classList.add('animate-streak-pop');
-                counter.innerText = currentStreak;
             } else {
-                currentStreak = 0;
-                playLabSound('error');
-                counter.innerText = currentStreak;
+                currentStreak = 0; playLabSound('error');
                 banner.classList.remove('streak-glow', 'bg-emerald-50');
                 banner.classList.add('animate-shake');
                 setTimeout(() => banner.classList.remove('animate-shake'), 400);
             }
-
-            if (currentStreak >= 5) {
-                fireBadge.classList.remove('hidden');
-                fireBadge.innerText = currentStreak >= 10 ? "10x BLAZING!" : "ON FIRE!";
-            } else {
-                fireBadge.classList.add('hidden');
-            }
-
+            counter.innerText = currentStreak;
+            fireBadge.classList.toggle('hidden', currentStreak < 5);
+            if (currentStreak >= 5) fireBadge.innerText = currentStreak >= 10 ? "10x BLAZING!" : "ON FIRE!";
             updateRankBar();
         }
 
-        /**
-         * ==========================================
-         * NAVIGATION & ROUTING
-         * ==========================================
-         */
         function renderSplashMenu() {
             const gridP2 = document.getElementById('grid-paper2');
             const gridSkills = document.getElementById('grid-skills');
-
             if (gridP2) gridP2.innerHTML = '';
             if (gridSkills) gridSkills.innerHTML = '';
 
@@ -1347,25 +1350,16 @@
                 const btn = document.createElement('button');
                 btn.className = "bg-white p-2 rounded-xl shadow-sm border border-slate-200 hover:border-emerald-400 hover:shadow-md transition-all transform hover:-translate-y-1 flex flex-col items-center justify-center text-center gap-1 h-full w-full cursor-pointer";
                 btn.onclick = () => openUnit(id);
-                btn.innerHTML = `
-                    <div class="text-3xl sm:text-4xl drop-shadow-sm">${d.emoji}</div>
-                    <div class="font-heading font-bold text-slate-800 text-xs sm:text-sm leading-tight">${d.title}</div>
-                `;
-
-                if (['t1', 't2', 't3', 't4'].includes(id)) {
-                    if (gridP2) gridP2.appendChild(btn);
-                } else {
-                    if (gridSkills) gridSkills.appendChild(btn);
-                }
+                btn.innerHTML = `<div class="text-3xl sm:text-4xl drop-shadow-sm">${d.emoji}</div><div class="font-heading font-bold text-slate-800 text-xs sm:text-sm leading-tight">${d.title}</div>`;
+                if (['t1', 't2', 't3', 't4'].includes(id)) { if (gridP2) gridP2.appendChild(btn); }
+                else { if (gridSkills) gridSkills.appendChild(btn); }
             });
         }
 
         function openUnit(id) {
-            ensureAudioReady();
-            playLabSound('correct');
+            ensureAudioReady(); playLabSound('correct');
             currentUnitId = id;
             const data = APP_DATA[id];
-
             document.getElementById('splash-screen').classList.add('hidden');
             document.getElementById('app-header').classList.remove('hidden');
             document.getElementById('main-content').classList.remove('hidden');
@@ -1375,17 +1369,13 @@
             document.getElementById('header-icon').className = `ph-bold ${data.icon} text-2xl text-emerald-600`;
             document.getElementById('header-unit-title').innerText = data.title;
 
-            renderActivityNav();
-            updateRankBar();
-
+            renderActivityNav(); updateRankBar();
             if (data.type === 'standard') switchActivity('match');
             else switchActivity('maths');
         }
 
         function returnToMenu() {
-            if (currentUnitId && state[currentUnitId] && state[currentUnitId].matchTimerInterval) {
-                clearInterval(state[currentUnitId].matchTimerInterval);
-            }
+            if (currentUnitId && state[currentUnitId] && state[currentUnitId].matchTimerInterval) clearInterval(state[currentUnitId].matchTimerInterval);
             document.getElementById('splash-screen').classList.remove('hidden');
             document.getElementById('app-header').classList.add('hidden');
             document.getElementById('main-content').classList.add('hidden');
@@ -1393,31 +1383,23 @@
         }
 
         function renderActivityNav() {
-            const nav = document.getElementById('activity-tabs');
-            nav.innerHTML = '';
-            const type = APP_DATA[currentUnitId].type;
-
-            let tabs = [];
-            if (type === 'standard') {
-                tabs = [
-                    { id: 'match', label: '1. Terminology', icon: 'ph-arrows-merge' },
-                    { id: 'mcq', label: '2. Quiz', icon: 'ph-list-checks' },
-                    { id: 'long', label: '3. Long Answers', icon: 'ph-pen-nib' },
-                    { id: 'resources', label: '4. Next Steps', icon: 'ph-video-camera' },
-                    { id: 'report', label: 'Dashboard', icon: 'ph-chart-bar' }
-                ];
-            } else {
-                tabs = [
-                    { id: 'maths', label: '1. Applied Skills', icon: 'ph-calculator' },
-                    { id: 'resources', label: '2. Next Steps', icon: 'ph-video-camera' },
-                    { id: 'report', label: 'Dashboard', icon: 'ph-chart-bar' }
-                ];
-            }
+            const nav = document.getElementById('activity-tabs'); nav.innerHTML = '';
+            const tabs = APP_DATA[currentUnitId].type === 'standard' ? [
+                { id: 'match', label: '1. Terminology', icon: 'ph-arrows-merge' },
+                { id: 'mcq', label: '2. Quiz', icon: 'ph-list-checks' },
+                { id: 'long', label: '3. Long Answers', icon: 'ph-pen-nib' },
+                { id: 'resources', label: '4. Next Steps', icon: 'ph-video-camera' },
+                { id: 'report', label: 'Dashboard', icon: 'ph-chart-bar' }
+            ] : [
+                { id: 'maths', label: '1. Applied Skills', icon: 'ph-calculator' },
+                { id: 'resources', label: '2. Next Steps', icon: 'ph-video-camera' },
+                { id: 'report', label: 'Dashboard', icon: 'ph-chart-bar' }
+            ];
 
             tabs.forEach(t => {
                 const btn = document.createElement('button');
                 btn.id = `nav-btn-${t.id}`;
-                btn.className = `tab-btn flex flex-col items-center justify-center px-4 py-3 min-w-[120px] border-b-4 text-sm font-semibold transition-colors border-transparent text-slate-500 hover:bg-slate-50 cursor-pointer`;
+                btn.className = "tab-btn flex flex-col items-center justify-center px-4 py-3 min-w-[120px] border-b-4 text-sm font-semibold transition-colors border-transparent text-slate-500 hover:bg-slate-50 cursor-pointer";
                 btn.onclick = () => switchActivity(t.id);
                 btn.innerHTML = `<i class="ph-duotone ${t.icon} text-2xl mb-1"></i> <span class="whitespace-nowrap">${t.label}</span>`;
                 nav.appendChild(btn);
@@ -1426,29 +1408,18 @@
 
         function switchActivity(actId) {
             currentActivity = actId;
-
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('active', 'border-emerald-500', 'text-emerald-700', 'bg-emerald-50');
-                btn.classList.add('border-transparent', 'text-slate-500');
-            });
+            document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('active', 'border-emerald-500', 'text-emerald-700', 'bg-emerald-50'); btn.classList.add('border-transparent', 'text-slate-500'); });
             const activeBtn = document.getElementById(`nav-btn-${actId}`);
-            if (activeBtn) {
-                activeBtn.classList.remove('border-transparent', 'text-slate-500');
-                activeBtn.classList.add('active', 'border-emerald-500', 'text-emerald-700', 'bg-emerald-50');
-            }
-
+            if (activeBtn) { activeBtn.classList.remove('border-transparent', 'text-slate-500'); activeBtn.classList.add('active', 'border-emerald-500', 'text-emerald-700', 'bg-emerald-50'); }
             document.querySelectorAll('.activity-content').forEach(el => el.classList.remove('active'));
             document.getElementById(`tab-${actId}`).classList.add('active');
 
-            if (actId === 'match') {
-                startMatchTimer();
-                renderMatch();
-            } else if (actId === 'mcq') {
-                if (!state[currentUnitId].mcqActiveQuestion && state[currentUnitId].mcqQueue.length > 0) {
-                    state[currentUnitId].mcqActiveQuestion = state[currentUnitId].mcqQueue[0];
-                }
-                renderMCQ();
-            } else if (actId === 'long') renderLongAnswers();
+            if (actId === 'match') { startMatchTimer(); renderMatch(); updateMatchCrossingVisual('reset'); }
+            else if (actId === 'mcq') {
+                if (!state[currentUnitId].mcqActiveQuestion && state[currentUnitId].mcqQueue.length > 0) state[currentUnitId].mcqActiveQuestion = state[currentUnitId].mcqQueue[0];
+                renderMCQ(); updateLadderVisual('reset');
+            }
+            else if (actId === 'long') renderLongAnswers();
             else if (actId === 'maths') renderMaths();
             else if (actId === 'resources') syncResourcesUI();
             else if (actId === 'report') updateDashboard();
@@ -1458,60 +1429,45 @@
             const data = APP_DATA[currentUnitId];
             const s = state[currentUnitId];
             const { percent, bonus } = getUnitScoreSummary(currentUnitId);
-
             document.getElementById('dash-bg-icon').className = `ph-fill ${data.icon} text-[15rem]`;
             document.getElementById('dash-bonus').innerText = bonus;
-
             let fbText = "Complete all activities in this unit to uncover your fate.";
 
             if (data.type === 'standard') {
                 document.getElementById('dash-standard-stats').classList.remove('hidden');
                 document.getElementById('dash-maths-stats').classList.add('hidden');
-
                 document.getElementById('dash-score-match').innerText = s.matchScoredIds.length;
                 document.getElementById('dash-total-match').innerText = `/ ${data.match.length}`;
-
                 document.getElementById('dash-score-mcq').innerText = s.mcqCorrect;
                 document.getElementById('dash-total-mcq').innerText = `/ ${s.mcqTotal}`;
-
-                let longBase = 0;
-                let longMax = 0;
-                data.long.forEach((l, i) => {
-                    longBase += (s.longScores[i] || 0);
-                    longMax += l.maxMarks;
-                });
-                const longImpBonus = Object.values(s.improvementClaimed).filter(Boolean).length * 2;
-                const longTotal = Math.min(longMax, longBase + longImpBonus);
+                let longBase = 0, longMax = 0;
+                data.long.forEach((l, i) => { longBase += (s.longScores[i] || 0); longMax += l.maxMarks; });
+                const longTotal = Math.min(longMax, longBase + Object.values(s.improvementClaimed).filter(Boolean).length * 2);
                 document.getElementById('dash-score-long').innerText = longTotal;
                 document.getElementById('dash-total-long').innerText = `/ ${longMax}`;
 
-                const badges = [
+                renderTrophyShelf([
                     { title: "Vocab Master", desc: "16/16 1st-Try Match", icon: "ph-arrows-merge", unlocked: s.matchScoredIds.length === data.match.length },
                     { title: "Sharp Shooter", desc: "Reach a 10+ Streak", icon: "ph-fire", unlocked: currentStreak >= 10 },
                     { title: "Quiz Ace", desc: "80%+ Quiz Score", icon: "ph-seal-check", unlocked: s.mcqCorrect >= Math.ceil(s.mcqTotal * 0.8) },
                     { title: "Extended Pro", desc: "28+ Long Answer Marks", icon: "ph-pen-nib", unlocked: longTotal >= 28 },
                     { title: "Boss Slayer", desc: "Beat Quiz Boss Q", icon: "ph-crown", unlocked: s.bossDefeated },
                     { title: "Grade 9 Biologist", desc: "80%+ Unit Mastery", icon: "ph-trophy", unlocked: percent >= 80 }
-                ];
-                renderTrophyShelf(badges);
+                ]);
             } else {
                 document.getElementById('dash-standard-stats').classList.add('hidden');
                 document.getElementById('dash-maths-stats').classList.remove('hidden');
                 document.getElementById('dash-score-maths').innerText = s.correct;
-
-                const badges = [
+                renderTrophyShelf([
                     { title: "First Steps", desc: "5+ Maths Solved", icon: "ph-calculator", unlocked: s.correct >= 5 },
                     { title: "Sharp Shooter", desc: "Reach a 10+ Streak", icon: "ph-fire", unlocked: currentStreak >= 10 },
                     { title: "Halfway Hero", desc: "10+ Maths Solved", icon: "ph-seal-check", unlocked: s.correct >= 10 },
                     { title: "Formula Ace", desc: "15+ Maths Solved", icon: "ph-function", unlocked: s.correct >= 15 },
                     { title: "Action Planner", desc: "Earn +6 Bonus Marks", icon: "ph-sparkle", unlocked: bonus === 6 },
                     { title: "Grade 9 Biologist", desc: "80%+ Unit Mastery", icon: "ph-trophy", unlocked: percent >= 80 }
-                ];
-                renderTrophyShelf(badges);
+                ]);
             }
-
             document.getElementById('dash-percentage').innerText = `${percent}%`;
-
             if (percent >= 80) fbText = "Masterful! You are fully prepared for Grade 9 Triple Science.";
             else if (percent >= 60) fbText = "Solid effort. Review your weak spots to secure top grades.";
             else if (percent > 0) fbText = "Keep training. Repetition builds lasting knowledge.";
@@ -1519,38 +1475,193 @@
         }
 
         function renderTrophyShelf(badges) {
-            const unlockedCount = badges.filter(b => b.unlocked).length;
-            document.getElementById('badge-count-label').innerText = `${unlockedCount} / 6 Unlocked`;
-
-            const grid = document.getElementById('trophy-grid');
-            grid.innerHTML = '';
+            document.getElementById('badge-count-label').innerText = `${badges.filter(b => b.unlocked).length} / 6 Unlocked`;
+            const grid = document.getElementById('trophy-grid'); grid.innerHTML = '';
             badges.forEach(b => {
                 const card = document.createElement('div');
-                card.className = b.unlocked
-                    ? "p-3.5 rounded-2xl border-2 border-emerald-400 bg-emerald-50/80 flex items-center gap-3 shadow-sm transition-all"
-                    : "p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 opacity-50 flex items-center gap-3 grayscale";
-                card.innerHTML = `
-                    <div class="w-10 h-10 rounded-xl ${b.unlocked ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500'} flex items-center justify-center shrink-0">
-                        <i class="ph-fill ${b.icon} text-xl"></i>
-                    </div>
-                    <div>
-                        <div class="font-bold text-xs text-slate-800 leading-tight">${b.title}</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">${b.desc}</div>
-                    </div>
-                `;
+                card.className = b.unlocked ? "p-3.5 rounded-2xl border-2 border-emerald-400 bg-emerald-50/80 flex items-center gap-3 shadow-sm transition-all" : "p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 opacity-50 flex items-center gap-3 grayscale";
+                card.innerHTML = `<div class="w-10 h-10 rounded-xl ${b.unlocked ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500'} flex items-center justify-center shrink-0"><i class="ph-fill ${b.icon} text-xl"></i></div><div><div class="font-bold text-xs text-slate-800 leading-tight">${b.title}</div><div class="text-[11px] text-slate-500 mt-0.5">${b.desc}</div></div>`;
                 grid.appendChild(card);
             });
         }
 
         /**
          * ==========================================
-         * MIX & MATCH LOGIC + STOPWATCH (1ST-ATTEMPT SCORING)
+         * UNIT-SPECIFIC STEPPING STONE CROSSING (8 Platforms)
          * ==========================================
          */
+        function getCrossingSpriteSvg(unitId) {
+            if (unitId === 't1') {
+                return `<svg viewBox="0 0 64 52" class="w-12 h-10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="14" y="42" width="32" height="6" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+                    <path d="M22 42 Q14 28 24 14" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+                    <rect x="20" y="28" width="22" height="4" rx="1.5" fill="#0f172a"/>
+                    <g transform="rotate(28 32 16)">
+                        <rect x="27" y="4" width="9" height="22" rx="3" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
+                        <rect x="25" y="1" width="13" height="5" rx="1.5" fill="#1e293b"/>
+                        <rect x="29" y="26" width="5" height="6" rx="1" fill="#475569"/>
+                    </g>
+                    <circle cx="20" cy="37" r="3" fill="#38bdf8"/>
+                </svg>`;
+            } else if (unitId === 't2') {
+                return `<svg viewBox="0 0 64 48" class="w-12 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="32" cy="24" rx="22" ry="15" fill="#e11d48" stroke="#881337" stroke-width="2.5"/>
+                    <ellipse cx="30" cy="24" rx="11" ry="6.5" fill="#be123c" opacity="0.85"/>
+                    <circle cx="42" cy="18" r="2.2" fill="#ffffff"/>
+                    <circle cx="43" cy="18" r="1.2" fill="#0f172a"/>
+                    <path d="M40 27 Q44 29 47 26" stroke="#881337" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>`;
+            } else if (unitId === 't3') {
+                return `<svg viewBox="0 0 64 48" class="w-12 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 24 C12 12 22 8 32 10 C42 6 52 14 52 24 C52 34 42 40 32 38 C20 42 12 36 12 24 Z" fill="#f8fafc" stroke="#0f766e" stroke-width="2.5"/>
+                    <circle cx="26" cy="22" r="5" fill="#14b8a6" opacity="0.65"/>
+                    <circle cx="34" cy="27" r="4" fill="#0d9488" opacity="0.65"/>
+                    <circle cx="42" cy="20" r="2.3" fill="#0f172a"/>
+                    <path d="M42 26 Q46 28 48 25" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>`;
+            } else {
+                return `<svg viewBox="0 0 64 48" class="w-12 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 36 Q6 32 10 24 Q18 22 22 28" stroke="#15803d" stroke-width="5" stroke-linecap="round"/>
+                    <ellipse cx="32" cy="28" rx="18" ry="11" fill="#22c55e" stroke="#14532d" stroke-width="2"/>
+                    <ellipse cx="34" cy="33" rx="12" ry="5" fill="#bbf7d0"/>
+                    <path d="M40 33 L48 40 L54 40" stroke="#15803d" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="44" cy="18" r="5" fill="#22c55e" stroke="#14532d" stroke-width="1.5"/>
+                    <circle cx="46" cy="17.5" r="2.2" fill="#ffffff"/>
+                    <circle cx="46.8" cy="17.5" r="1.2" fill="#0f172a"/>
+                    <path d="M46 27 Q52 26 53 24" stroke="#14532d" stroke-width="2" stroke-linecap="round"/>
+                </svg>`;
+            }
+        }
+
+        function updateMatchCrossingVisual(action) {
+            const s = state[currentUnitId];
+            if (!s) return;
+            const bgEl = document.getElementById('match-crossing-bg');
+            const wavesEl = document.getElementById('match-crossing-waves');
+            const surfaceEl = document.getElementById('match-crossing-surface');
+            const bankL = document.getElementById('match-bank-left');
+            const bankR = document.getElementById('match-bank-right');
+            const stonesEl = document.getElementById('match-stones');
+            const creatureEl = document.getElementById('match-crossing-creature');
+            const avatarEl = document.getElementById('match-crossing-avatar');
+            const speechEl = document.getElementById('match-crossing-speech');
+            const statusEl = document.getElementById('match-crossing-status');
+            if (!bgEl || !stonesEl || !creatureEl) return;
+
+            avatarEl.innerHTML = getCrossingSpriteSvg(currentUnitId);
+            document.getElementById('match-falls').innerText = s.matchFalls;
+
+            const theme = currentUnitId === 't1' ? {
+                bg: "from-slate-100 via-indigo-50 to-indigo-100",
+                waves: "from-violet-500 via-indigo-600 to-purple-800",
+                surface: "bg-indigo-200/95 shadow-[0_0_8px_rgba(199,210,254,0.95)]",
+                bank: "bg-indigo-800 border-indigo-950 text-white",
+                padIdle: "bg-white/95 border-indigo-400 rounded-full",
+                padDone: "bg-emerald-200 border-indigo-600 rounded-full shadow-[0_0_10px_rgba(99,102,241,0.75)]",
+                doneIcon: "🦠",
+                idleMsg: "Match each pair to hop across the Petri dishes!",
+                hopLabel: "Petri Dish",
+                sinkMsg: "Dropped in the agar gel! Back to Start..."
+            } : currentUnitId === 't2' ? {
+                bg: "from-rose-100 via-pink-50 to-rose-100",
+                waves: "from-rose-600 via-red-700 to-red-900",
+                surface: "bg-rose-200/95 shadow-[0_0_8px_rgba(254,205,211,0.95)]",
+                bank: "bg-rose-900 border-rose-950 text-rose-100",
+                padIdle: "bg-rose-200 border-rose-700 rounded-md",
+                padDone: "bg-amber-300 border-rose-800 rounded-md shadow-[0_0_10px_rgba(251,191,36,0.8)]",
+                doneIcon: "💓",
+                idleMsg: "Match each pair to hop across the heart valves!",
+                hopLabel: "Valve",
+                sinkMsg: "Swept into the bloodstream! Back to Start..."
+            } : currentUnitId === 't3' ? {
+                bg: "from-teal-100 via-emerald-50 to-teal-100",
+                waves: "from-lime-500 via-emerald-600 to-teal-800",
+                surface: "bg-lime-200/95 shadow-[0_0_8px_rgba(217,249,157,0.95)]",
+                bank: "bg-teal-800 border-teal-950 text-teal-100",
+                padIdle: "bg-teal-200 border-teal-700 rounded-full",
+                padDone: "bg-emerald-300 border-teal-800 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.8)]",
+                doneIcon: "🛡️",
+                idleMsg: "Match each pair to hop across the antibody shields!",
+                hopLabel: "Shield",
+                sinkMsg: "Stuck in the mucus! Back to Start..."
+            } : {
+                bg: "from-sky-200 via-sky-100 to-sky-200",
+                waves: "from-cyan-500 via-blue-600 to-blue-800",
+                surface: "bg-white/90 shadow-[0_0_8px_rgba(255,255,255,0.95)]",
+                bank: "bg-emerald-700 border-emerald-900 text-white",
+                padIdle: "bg-emerald-600 border-emerald-900 rounded-full",
+                padDone: "bg-green-400 border-emerald-800 rounded-full shadow-[0_0_10px_rgba(74,222,128,0.85)]",
+                doneIcon: "🌸",
+                idleMsg: "Match each pair to hop across the chloroplast pads!",
+                hopLabel: "Pad",
+                sinkMsg: "Splash! Back to the start bank..."
+            };
+
+            bgEl.className = `relative h-36 sm:h-40 w-full bg-gradient-to-b ${theme.bg} transition-colors duration-500`;
+            wavesEl.className = `absolute bottom-0 inset-x-0 h-12 bg-gradient-to-b ${theme.waves} animate-ripple pointer-events-none`;
+            surfaceEl.className = `absolute bottom-12 inset-x-0 h-1 ${theme.surface} z-10 pointer-events-none`;
+            bankL.className = `absolute left-0 bottom-0 top-14 w-12 sm:w-16 ${theme.bank} border-r-2 rounded-tr-xl flex items-end justify-center pb-2 text-[10px] font-black uppercase tracking-wider z-10`;
+            bankR.className = `absolute right-0 bottom-0 top-14 w-12 sm:w-16 ${theme.bank} border-l-2 rounded-tl-xl flex items-end justify-center pb-2 text-[10px] font-black uppercase tracking-wider text-amber-300 z-10`;
+
+            stonesEl.innerHTML = '';
+            for (let i = 1; i <= 8; i++) {
+                const reached = i <= s.crossingStep;
+                const pad = document.createElement('div');
+                pad.className = `w-8 h-4 sm:w-11 sm:h-4.5 border-2 flex items-center justify-center text-[10px] transition-all duration-300 ${reached ? theme.padDone : theme.padIdle}`;
+                pad.innerText = reached ? theme.doneIcon : '';
+                stonesEl.appendChild(pad);
+            }
+
+            const arenaRect = bgEl.getBoundingClientRect();
+            const padNodes = stonesEl.children;
+            const padCenters = [];
+            if (arenaRect.width > 0 && padNodes.length === 8) {
+                for (let i = 0; i < 8; i++) {
+                    const r = padNodes[i].getBoundingClientRect();
+                    padCenters.push(((r.left + r.width / 2 - arenaRect.left) / arenaRect.width) * 100);
+                }
+            }
+            const fallbackPositions = [15, 25, 35, 45, 55, 65, 75, 85];
+            const targetLeft = s.crossingStep === 0 ? 7 : (padCenters[s.crossingStep - 1] ?? fallbackPositions[s.crossingStep - 1]);
+
+            creatureEl.classList.remove('animate-sink');
+            avatarEl.classList.remove('animate-hop', 'animate-tumble');
+            void creatureEl.offsetWidth;
+
+            if (action === 'hop') {
+                creatureEl.style.left = `${targetLeft}%`;
+                creatureEl.style.bottom = '48px';
+                avatarEl.classList.add('animate-hop');
+                playLabSound('jump');
+                speechEl.innerText = s.crossingStep === 8 ? 'CROSSED!' : 'HOP!';
+                speechEl.classList.remove('hidden');
+                statusEl.innerText = s.crossingStep === 8 ? '🎉 Safely across!' : `Hop! ${theme.hopLabel} ${s.crossingStep} of 8.`;
+                if (s.crossingStep === 8) { playLabSound('fanfare'); triggerCelebrationBurst(); }
+                setTimeout(() => speechEl.classList.add('hidden'), 950);
+            } else if (action === 'sink') {
+                creatureEl.classList.add('animate-sink');
+                playLabSound('fall');
+                speechEl.innerText = 'NOOOO!';
+                speechEl.classList.remove('hidden');
+                statusEl.innerText = theme.sinkMsg;
+                setTimeout(() => {
+                    creatureEl.classList.remove('animate-sink');
+                    s.crossingStep = 0;
+                    creatureEl.style.left = '7%';
+                    creatureEl.style.bottom = '48px';
+                    speechEl.classList.add('hidden');
+                    updateMatchCrossingVisual('reset');
+                }, 760);
+            } else {
+                creatureEl.style.left = `${targetLeft}%`;
+                creatureEl.style.bottom = '48px';
+                speechEl.classList.add('hidden');
+                statusEl.innerText = theme.idleMsg;
+            }
+        }
+
         function formatSeconds(sec) {
-            const m = String(Math.floor(sec / 60)).padStart(2, '0');
-            const s = String(sec % 60).padStart(2, '0');
-            return `${m}:${s}`;
+            return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
         }
 
         function startMatchTimer() {
@@ -1567,36 +1678,25 @@
                 document.getElementById('match-best-badge').classList.add('hidden');
             }
             s.matchTimerInterval = setInterval(() => {
-                const elapsed = Math.floor((Date.now() - s.matchRoundStart) / 1000);
-                document.getElementById('match-timer').innerText = formatSeconds(elapsed);
+                document.getElementById('match-timer').innerText = formatSeconds(Math.floor((Date.now() - s.matchRoundStart) / 1000));
             }, 500);
         }
 
         function resetMatch() {
             const data = APP_DATA[currentUnitId];
             const s = state[currentUnitId];
-            s.matchCompleted = [];
-            s.matchBatchIndex = 0;
-            // Lock in first-attempt history so resetting cannot inflate first-attempt scorecard marks
-            data.match.forEach((_, idx) => {
-                if (!s.matchScoredIds.includes(idx) && !s.matchMissedIds.includes(idx)) {
-                    s.matchMissedIds.push(idx);
-                }
-            });
+            s.matchCompleted = []; s.matchBatchIndex = 0; s.crossingStep = 0;
+            data.match.forEach((_, idx) => { if (!s.matchScoredIds.includes(idx) && !s.matchMissedIds.includes(idx)) s.matchMissedIds.push(idx); });
             s.matchQs = shuffleArray([...data.match].map((m, i) => ({ t: m.q, i })));
             s.matchAs = shuffleArray([...data.match].map((m, i) => ({ t: m.a, i })));
-            s.matchSelQ = null;
-            s.matchSelA = null;
-            startMatchTimer();
-            renderMatch();
-            updateRankBar();
+            s.matchSelQ = null; s.matchSelA = null;
+            startMatchTimer(); renderMatch(); updateMatchCrossingVisual('reset'); updateRankBar();
             showToast("Terminology Match Reset (1st-try scores locked)", "ph-arrows-clockwise");
         }
 
         function renderMatch() {
             const data = APP_DATA[currentUnitId];
             const s = state[currentUnitId];
-
             document.getElementById('match-total').innerText = data.match.length;
             document.getElementById('match-score').innerText = s.matchScoredIds.length;
             document.getElementById('match-batch-label').innerText = s.matchBatchIndex + 1;
@@ -1608,64 +1708,53 @@
                 document.getElementById('match-grid').classList.add('hidden');
                 document.getElementById('match-complete').classList.remove('hidden');
                 return;
-            } else {
-                document.getElementById('match-grid').classList.remove('hidden');
-                document.getElementById('match-complete').classList.add('hidden');
             }
+            document.getElementById('match-grid').classList.remove('hidden');
+            document.getElementById('match-complete').classList.add('hidden');
 
-            const qCont = document.getElementById('match-questions');
-            const aCont = document.getElementById('match-answers');
+            const qCont = document.getElementById('match-questions'), aCont = document.getElementById('match-answers');
             qCont.innerHTML = ''; aCont.innerHTML = '';
+            const startIdx = s.matchBatchIndex * 8, endIdx = startIdx + 8;
 
-            const startIdx = s.matchBatchIndex * 8;
-            const endIdx = startIdx + 8;
-
-            const currentQs = s.matchQs.filter(item => item.i >= startIdx && item.i < endIdx);
-            const currentAs = s.matchAs.filter(item => item.i >= startIdx && item.i < endIdx);
-
-            currentQs.forEach(item => {
+            s.matchQs.filter(item => item.i >= startIdx && item.i < endIdx).forEach(item => {
                 if (s.matchCompleted.includes(item.i)) return;
                 const isSel = s.matchSelQ === item.i;
                 const btn = document.createElement('button');
                 btn.className = `w-full text-left p-4 rounded-xl shadow-sm border-2 transition-all font-semibold cursor-pointer ${isSel ? 'bg-emerald-50 border-emerald-500 scale-[1.02] text-emerald-700' : 'bg-white border-slate-200 hover:border-emerald-300 text-slate-700 hover:shadow-md'}`;
-                btn.innerText = item.t;
+                btn.innerText = item.t; btn.id = `match-q-${item.i}`;
                 btn.onclick = () => handleMatchSelect('q', item.i, btn);
-                btn.id = `match-q-${item.i}`;
                 qCont.appendChild(btn);
             });
 
-            currentAs.forEach(item => {
+            s.matchAs.filter(item => item.i >= startIdx && item.i < endIdx).forEach(item => {
                 if (s.matchCompleted.includes(item.i)) return;
                 const isSel = s.matchSelA === item.i;
                 const btn = document.createElement('button');
                 btn.className = `w-full text-left p-4 rounded-xl shadow-sm border-2 transition-all font-medium cursor-pointer ${isSel ? 'bg-blue-50 border-blue-500 scale-[1.02] text-blue-700' : 'bg-white border-slate-200 hover:border-blue-300 text-slate-600 hover:shadow-md'}`;
-                btn.innerText = item.t;
+                btn.innerText = item.t; btn.id = `match-a-${item.i}`;
                 btn.onclick = () => handleMatchSelect('a', item.i, btn);
-                btn.id = `match-a-${item.i}`;
                 aCont.appendChild(btn);
             });
         }
 
-        function handleMatchSelect(type, idx, btn) {
+        function handleMatchSelect(type, idx) {
             const s = state[currentUnitId];
             if (type === 'q') s.matchSelQ = s.matchSelQ === idx ? null : idx;
             else s.matchSelA = s.matchSelA === idx ? null : idx;
-
             renderMatch();
 
             if (s.matchSelQ !== null && s.matchSelA !== null) {
                 if (s.matchSelQ === s.matchSelA) {
                     const matchedId = s.matchSelQ;
                     s.matchCompleted.push(matchedId);
-                    if (!s.matchMissedIds.includes(matchedId) && !s.matchScoredIds.includes(matchedId)) {
-                        s.matchScoredIds.push(matchedId);
-                    }
+                    if (!s.matchMissedIds.includes(matchedId) && !s.matchScoredIds.includes(matchedId)) s.matchScoredIds.push(matchedId);
                     s.matchSelQ = null; s.matchSelA = null;
+                    s.crossingStep = Math.min(8, s.crossingStep + 1);
+                    updateMatchCrossingVisual('hop');
                     updateStreakUI(true);
 
                     const startIdx = s.matchBatchIndex * 8;
                     const batchCompletedCount = s.matchCompleted.filter(id => id >= startIdx && id < startIdx + 8).length;
-
                     if (batchCompletedCount === 8) {
                         const roundSeconds = Math.max(1, Math.floor((Date.now() - s.matchRoundStart) / 1000));
                         if (s.matchBestTime === null || roundSeconds < s.matchBestTime) {
@@ -1677,19 +1766,10 @@
                     }
 
                     if (batchCompletedCount === 8 && s.matchBatchIndex === 0 && APP_DATA[currentUnitId].match.length > 8) {
-                        setTimeout(() => {
-                            s.matchBatchIndex = 1;
-                            startMatchTimer();
-                            renderMatch();
-                        }, 600);
+                        setTimeout(() => { s.matchBatchIndex = 1; s.crossingStep = 0; startMatchTimer(); renderMatch(); updateMatchCrossingVisual('reset'); }, 650);
                     } else if (s.matchCompleted.length === APP_DATA[currentUnitId].match.length) {
-                        setTimeout(() => {
-                            triggerLockedInOverlay();
-                            renderMatch();
-                        }, 600);
-                    } else {
-                        setTimeout(() => renderMatch(), 300);
-                    }
+                        setTimeout(() => { triggerLockedInOverlay(); renderMatch(); }, 650);
+                    } else { setTimeout(() => renderMatch(), 300); }
                 } else {
                     if (!s.matchMissedIds.includes(s.matchSelQ)) s.matchMissedIds.push(s.matchSelQ);
                     if (!s.matchMissedIds.includes(s.matchSelA)) s.matchMissedIds.push(s.matchSelA);
@@ -1697,13 +1777,79 @@
                     const aBtn = document.getElementById(`match-a-${s.matchSelA}`);
                     if (qBtn) qBtn.classList.add('animate-shake', 'bg-red-50', 'border-red-400', 'text-red-700');
                     if (aBtn) aBtn.classList.add('animate-shake', 'bg-red-50', 'border-red-400', 'text-red-700');
-                    updateStreakUI(false);
-                    setTimeout(() => {
-                        s.matchSelQ = null; s.matchSelA = null;
-                        renderMatch();
-                    }, 500);
+                    s.matchFalls++; updateMatchCrossingVisual('sink'); updateStreakUI(false);
+                    setTimeout(() => { s.matchSelQ = null; s.matchSelA = null; renderMatch(); }, 500);
                 }
             }
+        }
+
+        /**
+         * ==========================================
+         * SCIENCE LADDER CLIMBER (10 Rungs)
+         * ==========================================
+         */
+        function buildLadderRungs() {
+            const container = document.getElementById('ladder-rungs');
+            const s = state[currentUnitId];
+            if (!container || !s) return;
+            container.innerHTML = '';
+            for (let lvl = 0; lvl <= LADDER_MAX_LEVEL; lvl++) {
+                const bottomPct = 6 + (lvl / LADDER_MAX_LEVEL) * 78;
+                const rung = document.createElement('div');
+                rung.className = "absolute inset-x-0 flex items-center justify-center pointer-events-none";
+                rung.style.bottom = `${bottomPct}%`;
+                const isReached = lvl <= s.ladderLevel;
+                const isSummit = lvl === LADDER_MAX_LEVEL;
+                const barColor = isSummit ? "bg-amber-400 shadow-[0_0_10px_#f59e0b]" : (isReached ? "bg-emerald-400" : "bg-amber-700/80");
+                rung.innerHTML = `<span class="absolute left-4 text-[10px] font-black ${isReached ? 'text-amber-300' : 'text-slate-500'}">L${lvl}</span><div class="w-16 h-2 rounded-full ${barColor} transition-colors duration-300"></div>`;
+                container.appendChild(rung);
+            }
+        }
+
+        function updateLadderVisual(action) {
+            const s = state[currentUnitId];
+            if (!s) return;
+            const creatureEl = document.getElementById('climber-creature');
+            const avatarEl = document.getElementById('climber-avatar');
+            const speechEl = document.getElementById('climber-speech');
+            const levelTextEl = document.getElementById('climber-level-text');
+            const bestBadgeEl = document.getElementById('climber-best-badge');
+            const statusEl = document.getElementById('climber-status');
+            if (!creatureEl || !avatarEl) return;
+
+            avatarEl.innerText = APP_DATA[currentUnitId] ? APP_DATA[currentUnitId].emoji : '🔬';
+            const lvl = s.ladderLevel;
+            const bottomPct = 4 + (lvl / LADDER_MAX_LEVEL) * 78;
+            levelTextEl.innerText = `Level ${lvl} / ${LADDER_MAX_LEVEL}`;
+            bestBadgeEl.innerText = `Best: Lvl ${s.ladderBest}`;
+
+            creatureEl.classList.remove('falling');
+            avatarEl.classList.remove('animate-hop', 'animate-tumble');
+            void avatarEl.offsetWidth;
+
+            if (action === 'climb') {
+                creatureEl.style.bottom = `${bottomPct}%`;
+                avatarEl.classList.add('animate-hop');
+                playLabSound('jump');
+                speechEl.innerText = lvl === LADDER_MAX_LEVEL ? "SUMMIT!" : "Up +1!";
+                speechEl.classList.remove('hidden');
+                statusEl.innerText = lvl === LADDER_MAX_LEVEL ? "🏆 Incredible! You reached the Summit!" : `Nice climb! Now at Level ${lvl} of ${LADDER_MAX_LEVEL}.`;
+                setTimeout(() => speechEl.classList.add('hidden'), 1100);
+            } else if (action === 'fall') {
+                creatureEl.classList.add('falling');
+                creatureEl.style.bottom = `${bottomPct}%`;
+                avatarEl.classList.add('animate-tumble');
+                playLabSound('fall');
+                speechEl.innerText = "NOOOO!";
+                speechEl.classList.remove('hidden');
+                statusEl.innerText = "Oh no! Tumbled back to Level 0 — climb again!";
+                setTimeout(() => speechEl.classList.add('hidden'), 1200);
+            } else {
+                creatureEl.style.bottom = `${bottomPct}%`;
+                speechEl.classList.add('hidden');
+                statusEl.innerText = "Answer correctly to climb to Level 1!";
+            }
+            buildLadderRungs();
         }
 
         /**
@@ -1714,33 +1860,21 @@
         function useFiftyFifty() {
             const s = state[currentUnitId];
             if (!s || s.hintsLeft <= 0 || s.hintUsedThisQ || !s.mcqActiveQuestion) return;
-            s.hintsLeft--;
-            s.hintUsedThisQ = true;
+            s.hintsLeft--; s.hintUsedThisQ = true;
             document.getElementById('fifty-count').innerText = s.hintsLeft;
-            if (s.hintsLeft === 0) {
-                document.getElementById('btn-fifty-fifty').classList.add('opacity-40', 'pointer-events-none');
-            }
-
-            const correctIdx = s.mcqActiveQuestion.ans;
-            const wrongIndices = [0, 1, 2, 3].filter(i => i !== correctIdx).sort(() => Math.random() - 0.5).slice(0, 2);
+            if (s.hintsLeft === 0) document.getElementById('btn-fifty-fifty').classList.add('opacity-40', 'pointer-events-none');
+            const wrongIndices = [0, 1, 2, 3].filter(i => i !== s.mcqActiveQuestion.ans).sort(() => Math.random() - 0.5).slice(0, 2);
             const allBtns = document.getElementById('mcq-options').children;
-            wrongIndices.forEach(idx => {
-                if (allBtns[idx]) {
-                    allBtns[idx].classList.add('opacity-25', 'line-through', 'pointer-events-none');
-                }
-            });
+            wrongIndices.forEach(idx => { if (allBtns[idx]) allBtns[idx].classList.add('opacity-25', 'line-through', 'pointer-events-none'); });
             playLabSound('correct');
         }
 
         function usePhoneAFriend() {
             const s = state[currentUnitId];
             if (!s || s.phoneLeft <= 0 || s.phoneUsedThisQ || !s.mcqActiveQuestion) return;
-            s.phoneLeft--;
-            s.phoneUsedThisQ = true;
+            s.phoneLeft--; s.phoneUsedThisQ = true;
             document.getElementById('phone-count').innerText = s.phoneLeft;
-            if (s.phoneLeft === 0) {
-                document.getElementById('btn-phone-friend').classList.add('opacity-40', 'pointer-events-none');
-            }
+            if (s.phoneLeft === 0) document.getElementById('btn-phone-friend').classList.add('opacity-40', 'pointer-events-none');
 
             const activeQuestion = s.mcqActiveQuestion;
             const box = document.getElementById('phone-friend-box');
@@ -1752,19 +1886,14 @@
             box.classList.remove('hidden');
             statusEl.innerText = "Calling Mr A Reeve (4 rings)...";
             msgEl.innerText = "Ring, ring... ring, ring... ring, ring... ring, ring...";
-            svgEl.classList.add('animate-shake', 'text-emerald-400');
-            svgEl.classList.remove('text-blue-400');
-            ringTag.innerText = "RINGING";
-            ringTag.className = "text-[9px] font-black uppercase tracking-widest text-emerald-300 mt-1 animate-pulse";
-
+            svgEl.classList.add('animate-shake', 'text-emerald-400'); svgEl.classList.remove('text-blue-400');
+            ringTag.innerText = "RINGING"; ringTag.className = "text-[9px] font-black uppercase tracking-widest text-emerald-300 mt-1 animate-pulse";
             playLabSound('ring');
 
             setTimeout(() => {
                 playLabSound('correct');
-                svgEl.classList.remove('animate-shake', 'text-emerald-400');
-                svgEl.classList.add('text-blue-400');
-                ringTag.innerText = "HINT";
-                ringTag.className = "text-[9px] font-black uppercase tracking-widest text-blue-300 mt-1";
+                svgEl.classList.remove('animate-shake', 'text-emerald-400'); svgEl.classList.add('text-blue-400');
+                ringTag.innerText = "HINT"; ringTag.className = "text-[9px] font-black uppercase tracking-widest text-blue-300 mt-1";
                 statusEl.innerText = "Mr A Reeve Answered — Here's Your Clue:";
                 msgEl.innerText = generateMrReeveHint(activeQuestion);
             }, 2500);
@@ -1786,9 +1915,7 @@
         function renderMCQ() {
             const s = state[currentUnitId];
             const q = s.mcqActiveQuestion;
-
-            s.hintUsedThisQ = false;
-            s.phoneUsedThisQ = false;
+            s.hintUsedThisQ = false; s.phoneUsedThisQ = false;
             document.getElementById('phone-friend-box').classList.add('hidden');
             document.getElementById('fifty-count').innerText = s.hintsLeft;
             document.getElementById('phone-count').innerText = s.phoneLeft;
@@ -1796,7 +1923,6 @@
             const hintBtn = document.getElementById('btn-fifty-fifty');
             hintBtn.classList.toggle('opacity-40', s.hintsLeft <= 0);
             hintBtn.classList.toggle('pointer-events-none', s.hintsLeft <= 0);
-
             const phoneBtn = document.getElementById('btn-phone-friend');
             phoneBtn.classList.toggle('opacity-40', s.phoneLeft <= 0);
             phoneBtn.classList.toggle('pointer-events-none', s.phoneLeft <= 0);
@@ -1812,7 +1938,7 @@
                 } else {
                     document.getElementById('mcq-retry-screen').classList.add('hidden');
                     document.getElementById('mcq-complete').classList.remove('hidden');
-                    document.getElementById('mcq-final-summary').innerText = `You scored ${s.mcqCorrect} / ${s.mcqTotal} on your first attempts and practised every missed question to completion.`;
+                    document.getElementById('mcq-final-summary').innerText = `You scored ${s.mcqCorrect} / ${s.mcqTotal} on your first attempts. Best Ladder Climb: Level ${s.ladderBest} / ${LADDER_MAX_LEVEL}!`;
                 }
                 return;
             }
@@ -1820,7 +1946,6 @@
             document.getElementById('mcq-container').classList.remove('hidden');
             document.getElementById('mcq-complete').classList.add('hidden');
             document.getElementById('mcq-retry-screen').classList.add('hidden');
-
             document.getElementById('quiz-retry-badge').classList.toggle('hidden', !s.mcqIsRetryRound);
             document.getElementById('quiz-boss-badge').classList.toggle('hidden', !q.isBoss || s.mcqIsRetryRound);
             document.getElementById('mcq-question').innerText = q.q;
@@ -1829,14 +1954,14 @@
 
             q.options.forEach((opt, idx) => {
                 const btn = document.createElement('button');
-                btn.className = `w-full text-left p-4 rounded-xl border border-slate-600 transition-all font-medium text-base sm:text-lg bg-slate-700 hover:border-blue-400 hover:bg-slate-600 text-slate-200 shadow-sm cursor-pointer`;
+                btn.className = "w-full text-left p-4 rounded-xl border border-slate-600 transition-all font-medium text-base sm:text-lg bg-slate-700 hover:border-blue-400 hover:bg-slate-600 text-slate-200 shadow-sm cursor-pointer";
                 btn.innerText = opt;
-                btn.onclick = () => handleMCQSelect(idx, btn);
+                btn.onclick = () => handleMCQSelect(idx);
                 optionsContainer.appendChild(btn);
             });
         }
 
-        function handleMCQSelect(selIdx, btn) {
+        function handleMCQSelect(selIdx) {
             const s = state[currentUnitId];
             const q = s.mcqActiveQuestion;
             const isCorrect = selIdx === q.ans;
@@ -1845,8 +1970,9 @@
             for (let i = 0; i < allBtns.length; i++) {
                 allBtns[i].className = "w-full text-left p-4 rounded-xl border font-medium text-base sm:text-lg bg-slate-800 border-slate-700 text-slate-500 opacity-50 pointer-events-none";
                 if (i === selIdx) {
-                    if (isCorrect) allBtns[i].className = "w-full text-left p-4 rounded-xl border font-medium text-base sm:text-lg bg-emerald-900/30 border-emerald-500 text-emerald-400 pointer-events-none shadow-sm";
-                    else allBtns[i].className = "w-full text-left p-4 rounded-xl border font-medium text-base sm:text-lg bg-red-900/30 border-red-500 text-red-400 pointer-events-none animate-shake shadow-sm";
+                    allBtns[i].className = isCorrect
+                        ? "w-full text-left p-4 rounded-xl border font-medium text-base sm:text-lg bg-emerald-900/30 border-emerald-500 text-emerald-400 pointer-events-none shadow-sm"
+                        : "w-full text-left p-4 rounded-xl border font-medium text-base sm:text-lg bg-red-900/30 border-red-500 text-red-400 pointer-events-none animate-shake shadow-sm";
                 }
                 if (i === q.ans && !isCorrect) {
                     allBtns[i].className = "w-full text-left p-4 rounded-xl border font-medium text-base sm:text-lg border-emerald-500/50 bg-slate-800 text-slate-300 border-dashed pointer-events-none";
@@ -1854,79 +1980,164 @@
             }
 
             s.mcqQueue.shift();
-
             if (isCorrect) {
-                if (!s.mcqIsRetryRound) {
-                    s.mcqCorrect++;
-                }
-                if (q.isBoss && !s.mcqIsRetryRound) {
-                    s.bossDefeated = true;
-                    updateStreakUI(true, 3);
-                    triggerCelebrationBurst();
-                } else {
-                    updateStreakUI(true);
-                }
-
-                if (s.mcqCorrect === s.mcqTotal && s.mcqQueue.length === 0) {
-                    setTimeout(() => triggerLockedInOverlay(), 500);
-                }
+                if (!s.mcqIsRetryRound) s.mcqCorrect++;
+                s.ladderLevel = Math.min(LADDER_MAX_LEVEL, s.ladderLevel + 1);
+                if (s.ladderLevel > s.ladderBest) s.ladderBest = s.ladderLevel;
+                updateLadderVisual('climb');
+                if (q.isBoss && !s.mcqIsRetryRound) { s.bossDefeated = true; updateStreakUI(true, 3); triggerCelebrationBurst(); }
+                else updateStreakUI(true);
+                if (s.mcqCorrect === s.mcqTotal && s.mcqQueue.length === 0) setTimeout(() => triggerLockedInOverlay(), 500);
             } else {
                 s.mcqRetryQueue.push(q);
+                s.ladderLevel = 0; updateLadderVisual('fall');
                 updateStreakUI(false);
             }
 
-            setTimeout(() => {
-                s.mcqActiveQuestion = s.mcqQueue.length > 0 ? s.mcqQueue[0] : null;
-                renderMCQ();
-            }, 1200);
+            setTimeout(() => { s.mcqActiveQuestion = s.mcqQueue.length > 0 ? s.mcqQueue[0] : null; renderMCQ(); }, 1200);
         }
 
         /**
          * ==========================================
-         * LONG ANSWER LOGIC + SKIP/PREV + SCAFFOLD CLUE + HONESTY CHECK
+         * LONG ANSWER LOGIC + UNIT-SPECIFIC LIVE GROWTH VISUALS
          * ==========================================
          */
+        function getLongGrowthStage(idx) {
+            const s = state[currentUnitId];
+            const text = (s.longAnswersText[idx] || '').toLowerCase();
+            const keywords = APP_DATA[currentUnitId].long[idx].scaffold.blanks || [];
+            const matched = keywords.filter(kw => text.includes(kw.toLowerCase()));
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            // Advances every 4 words typed, plus keyword boosts
+            const stage = Math.min(6, Math.floor((words / 4) + (matched.length * 0.6)));
+            return { stage, matched, keywords, words };
+        }
+
+        function getGrowthVisualHtml(stage) {
+            if (currentUnitId === 't1') {
+                const labels = ["Empty Agar", "Single Cell", "Dividing Pair", "Cluster of 4", "Growing Colony", "Dense Culture", "Full Plate!"];
+                const label = labels[stage] || labels[0];
+                const svg = `
+                    <svg viewBox="0 0 120 120" class="w-28 h-28 mx-auto overflow-visible">
+                        <circle cx="60" cy="60" r="48" fill="#ede9fe" stroke="#6366f1" stroke-width="4"/>
+                        <circle cx="60" cy="60" r="42" fill="#f5f3ff" stroke="#a5b4fc" stroke-width="1.5" stroke-dasharray="4 3"/>
+                        ${stage >= 1 ? '<circle cx="60" cy="60" r="7" fill="#7c3aed"/>' : ''}
+                        ${stage >= 2 ? '<circle cx="48" cy="52" r="6.5" fill="#8b5cf6"/><circle cx="72" cy="68" r="6" fill="#6366f1"/>' : ''}
+                        ${stage >= 3 ? '<circle cx="74" cy="46" r="7" fill="#a855f7"/><circle cx="46" cy="74" r="6.5" fill="#7c3aed"/>' : ''}
+                        ${stage >= 4 ? '<circle cx="58" cy="36" r="7.5" fill="#6366f1"/><circle cx="84" cy="60" r="6" fill="#9333ea"/><circle cx="36" cy="60" r="6.5" fill="#8b5cf6"/>' : ''}
+                        ${stage >= 5 ? '<circle cx="60" cy="84" r="7" fill="#a855f7"/><circle cx="44" cy="38" r="6" fill="#6366f1"/><circle cx="78" cy="80" r="6" fill="#7c3aed"/>' : ''}
+                        ${stage >= 6 ? '<circle cx="60" cy="60" r="38" fill="none" stroke="#a855f7" stroke-width="3" opacity="0.6" class="animate-pulse"/><text x="60" y="16" text-anchor="middle" font-size="14">✨</text>' : ''}
+                    </svg>`;
+                return { svg, label };
+            } else if (currentUnitId === 't2') {
+                const labels = ["Resting Heart", "Right Atrium", "Ventricles", "Valves Active", "Full Heart", "Strong Pulse", "Peak Flow!"];
+                const label = labels[stage] || labels[0];
+                const svg = `
+                    <svg viewBox="0 0 120 120" class="w-28 h-28 mx-auto overflow-visible">
+                        ${stage >= 6 ? '<circle cx="60" cy="62" r="44" fill="#fecdd3" opacity="0.6" class="animate-pulse"/>' : ''}
+                        <path d="M60 98 C25 76 18 50 32 34 C44 21 58 30 60 40 C62 30 76 21 88 34 C102 50 95 76 60 98 Z"
+                              fill="${stage === 0 ? '#ffe4e6' : stage <= 2 ? '#fda4af' : stage <= 4 ? '#f43f5e' : '#e11d48'}"
+                              stroke="#881337" stroke-width="3"/>
+                        ${stage >= 2 ? '<path d="M56 36 L56 18 M64 36 L64 16 M48 40 L42 24" stroke="#9f1239" stroke-width="5" stroke-linecap="round"/>' : ''}
+                        ${stage >= 3 ? '<path d="M60 44 L60 88" stroke="#881337" stroke-width="2" stroke-dasharray="3 3"/>' : ''}
+                        ${stage >= 4 ? '<polyline points="20,62 42,62 48,46 56,78 64,52 70,62 100,62" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' : ''}
+                        ${stage >= 5 ? '<circle cx="38" cy="44" r="5" fill="#fecdd3" opacity="0.8"/>' : ''}
+                        ${stage >= 6 ? '<text x="60" y="16" text-anchor="middle" font-size="14">💓</text>' : ''}
+                    </svg>`;
+                return { svg, label };
+            } else if (currentUnitId === 't3') {
+                const labels = ["Unprotected", "Skin Barrier", "White Cell", "Antibodies!", "Locked On", "Neutralised", "Full Immunity!"];
+                const label = labels[stage] || labels[0];
+                const svg = `
+                    <svg viewBox="0 0 120 120" class="w-28 h-28 mx-auto overflow-visible">
+                        ${stage >= 6 ? '<circle cx="60" cy="60" r="46" fill="#bbf7d0" opacity="0.55" class="animate-pulse"/>' : ''}
+                        <path d="M60 14 L96 28 L96 58 C96 82 78 98 60 108 C42 98 24 82 24 58 L24 28 Z"
+                              fill="${stage === 0 ? '#f1f5f9' : stage <= 2 ? '#ccfbf1' : stage <= 4 ? '#5eead4' : '#10b981'}"
+                              stroke="#0f766e" stroke-width="3.5"/>
+                        ${stage >= 2 ? '<circle cx="60" cy="60" r="18" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/><circle cx="60" cy="60" r="7" fill="#0d9488" opacity="0.55"/>' : ''}
+                        ${stage >= 3 ? '<path d="M36 42 L44 50 L36 58" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/><path d="M84 42 L76 50 L84 58" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/>' : ''}
+                        ${stage >= 4 ? '<path d="M48 34 L60 44 L72 34" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/>' : ''}
+                        ${stage >= 5 ? '<path d="M51 60 L58 67 L71 52" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' : ''}
+                        ${stage >= 6 ? '<text x="60" y="14" text-anchor="middle" font-size="14">🛡️</text>' : ''}
+                    </svg>`;
+                return { svg, label };
+            } else {
+                const labels = ["Empty Soil", "Sprouting Seed", "Growing Stem", "Leafy Shoot", "Flower Bud", "Blossoming!", "Full Bloom!"];
+                const label = labels[stage] || labels[0];
+                const svg = `
+                    <svg viewBox="0 0 120 130" class="w-28 h-28 mx-auto overflow-visible">
+                        ${stage >= 6 ? '<circle cx="60" cy="36" r="32" fill="#fef08a" opacity="0.55" class="animate-pulse"/>' : ''}
+                        <polygon points="34,92 86,92 78,122 42,122" fill="#c2410c" stroke="#7c2d12" stroke-width="2.5"/>
+                        <rect x="29" y="84" width="62" height="10" rx="3" fill="#ea580c" stroke="#7c2d12" stroke-width="2.5"/>
+                        <ellipse cx="60" cy="84" rx="25" ry="5" fill="#451a03"/>
+                        ${stage === 0 ? '<circle cx="60" cy="81" r="4" fill="#d97706"/>' : ''}
+                        ${stage >= 1 ? '<path d="M60 84 Q58 72 60 66" stroke="#16a34a" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="53" cy="68" rx="6" ry="3.5" fill="#4ade80" transform="rotate(-25 53 68)"/>' : ''}
+                        ${stage >= 2 ? '<path d="M60 68 Q62 52 60 44" stroke="#15803d" stroke-width="4.5" stroke-linecap="round" fill="none"/>' : ''}
+                        ${stage >= 3 ? '<ellipse cx="47" cy="56" rx="11" ry="5" fill="#22c55e" stroke="#14532d" stroke-width="1.5" transform="rotate(-20 47 56)"/><ellipse cx="73" cy="52" rx="11" ry="5" fill="#22c55e" stroke="#14532d" stroke-width="1.5" transform="rotate(20 73 52)"/>' : ''}
+                        ${stage >= 4 ? '<path d="M60 46 L60 36" stroke="#15803d" stroke-width="4"/><circle cx="60" cy="34" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>' : ''}
+                        ${stage >= 5 ? '<g fill="#fbbf24" stroke="#d97706" stroke-width="1.2"><circle cx="60" cy="22" r="7"/><circle cx="71" cy="29" r="7"/><circle cx="71" cy="41" r="7"/><circle cx="60" cy="48" r="7"/><circle cx="49" cy="41" r="7"/><circle cx="49" cy="29" r="7"/></g><circle cx="60" cy="35" r="7" fill="#78350f"/>' : ''}
+                        ${stage >= 6 ? '<text x="60" y="12" text-anchor="middle" font-size="14">✨</text>' : ''}
+                    </svg>`;
+                return { svg, label };
+            }
+        }
+
+        function handleLongTyping(idx, value) {
+            const s = state[currentUnitId];
+            s.longAnswersText[idx] = value;
+            const { stage, matched, keywords, words } = getLongGrowthStage(idx);
+
+            const prevFound = s.foundKeywords[idx] || [];
+            if (matched.length > prevFound.length) playLabSound('correct');
+            s.foundKeywords[idx] = matched;
+
+            const visualBox = document.getElementById(`long-growth-box-${idx}`);
+            if (visualBox) {
+                const { svg, label } = getGrowthVisualHtml(stage);
+                visualBox.innerHTML = `
+                    <div class="animate-bloom-pop">${svg}</div>
+                    <div class="text-xs font-black uppercase tracking-wider text-emerald-800 mt-1">${label}</div>
+                    <div class="text-[11px] font-bold text-slate-500 mt-0.5">Stage ${stage} / 6 • ${words} words</div>
+                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-2">
+                        <div class="h-full bg-gradient-to-r from-emerald-500 to-amber-500 transition-all duration-300" style="width: ${(stage / 6) * 100}%"></div>
+                    </div>`;
+            }
+
+            const pillBox = document.getElementById(`long-kw-pills-${idx}`);
+            if (pillBox) {
+                pillBox.innerHTML = keywords.map(kw => {
+                    const hit = matched.includes(kw);
+                    return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${hit ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm' : 'bg-white text-slate-400 border-dashed border-slate-300'}">${hit ? '<i class="ph-fill ph-check-circle text-amber-300"></i>' : '<i class="ph-bold ph-lock-simple"></i>'} ${hit ? kw : 'Key term'}</span>`;
+                }).join('');
+            }
+        }
+
         function activateLongClue(idx) {
             const s = state[currentUnitId];
             if (s.cluesLeft <= 0 || s.clueUsedOn[idx] || s.longScores[idx] !== undefined) return;
-            s.cluesLeft--;
-            s.clueUsedOn[idx] = true;
+            s.cluesLeft--; s.clueUsedOn[idx] = true;
             s.cluePlaced[idx] = [null, null, null, null];
-            s.clueSelectedWord = null;
-            s.clueSelectedEl = null;
-            playLabSound('correct');
-            renderLongAnswers();
+            s.clueSelectedWord = null; s.clueSelectedEl = null;
+            playLabSound('correct'); renderLongAnswers();
         }
 
         function handleLongClueChip(idx, word, btnEl) {
             const s = state[currentUnitId];
             if (btnEl.classList.contains('used')) return;
             document.querySelectorAll('.long-clue-chip.selected').forEach(el => el.classList.remove('selected'));
-            if (s.clueSelectedEl === btnEl) {
-                s.clueSelectedWord = null;
-                s.clueSelectedEl = null;
-                return;
-            }
-            btnEl.classList.add('selected');
-            s.clueSelectedWord = word;
-            s.clueSelectedEl = btnEl;
+            if (s.clueSelectedEl === btnEl) { s.clueSelectedWord = null; s.clueSelectedEl = null; return; }
+            btnEl.classList.add('selected'); s.clueSelectedWord = word; s.clueSelectedEl = btnEl;
         }
 
         function handleLongClueBlank(idx, blankIdx, blankEl) {
             const s = state[currentUnitId];
             if (blankEl.classList.contains('filled-correct')) return;
-            if (!s.clueSelectedWord) {
-                blankEl.classList.add('animate-shake');
-                setTimeout(() => blankEl.classList.remove('animate-shake'), 350);
-                return;
-            }
+            if (!s.clueSelectedWord) { blankEl.classList.add('animate-shake'); setTimeout(() => blankEl.classList.remove('animate-shake'), 350); return; }
             const expected = APP_DATA[currentUnitId].long[idx].scaffold.blanks[blankIdx];
             if (s.clueSelectedWord === expected) {
                 s.cluePlaced[idx][blankIdx] = expected;
-                s.clueSelectedWord = null;
-                s.clueSelectedEl = null;
-                updateStreakUI(true);
-                renderLongAnswers();
+                s.clueSelectedWord = null; s.clueSelectedEl = null;
+                updateStreakUI(true); renderLongAnswers();
             } else {
                 updateStreakUI(false);
                 blankEl.classList.add('animate-shake', 'border-red-500', 'bg-red-50');
@@ -1957,11 +2168,7 @@
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-6 pb-4 border-b border-slate-100">
                     <h4 class="font-bold text-slate-500 uppercase tracking-wider text-sm">Question ${index + 1} of ${data.long.length}</h4>
                     <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                        ${!hasMark && !usedClue ? `
-                            <button onclick="activateLongClue(${index})" class="${s.cluesLeft > 0 ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-400 cursor-pointer' : 'bg-slate-100 text-slate-400 border-slate-200 opacity-50 pointer-events-none'} border text-xs font-bold px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1.5">
-                                <i class="ph-fill ph-lifebuoy text-sm"></i> I haven't got a clue! (${s.cluesLeft} left)
-                            </button>
-                        ` : ''}
+                        ${!hasMark && !usedClue ? `<button onclick="activateLongClue(${index})" class="${s.cluesLeft > 0 ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-400 cursor-pointer' : 'bg-slate-100 text-slate-400 border-slate-200 opacity-50 pointer-events-none'} border text-xs font-bold px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1.5"><i class="ph-fill ph-lifebuoy text-sm"></i> I haven't got a clue! (${s.cluesLeft} left)</button>` : ''}
                         <div class="flex items-center gap-1.5">
                             ${index > 0 ? `<button type="button" onclick="prevLongQuestion()" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-600 flex items-center gap-1 cursor-pointer"><i class="ph-bold ph-arrow-left"></i> Prev</button>` : ''}
                             <button type="button" onclick="skipLongQuestion()" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-700 flex items-center gap-1 cursor-pointer">Skip <i class="ph-bold ph-arrow-right"></i></button>
@@ -1971,9 +2178,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="mb-5">
-                    <h4 class="font-bold text-lg text-slate-800 leading-relaxed">${item.q}</h4>
-                </div>
+                <div class="mb-5"><h4 class="font-bold text-lg text-slate-800 leading-relaxed">${item.q}</h4></div>
             `;
 
             if (!hasMark) {
@@ -1981,49 +2186,47 @@
                     const placed = s.cluePlaced[index] || [null, null, null, null];
                     const allFilled = placed.every(val => val !== null);
                     const shuffledBank = [...item.scaffold.blanks].sort();
-
                     let sentenceHtml = '';
                     for (let b = 0; b < 4; b++) {
                         const val = placed[b];
                         sentenceHtml += item.scaffold.parts[b];
-                        if (val) {
-                            sentenceHtml += `<button type="button" class="cloze-blank filled-correct">${val}</button>`;
-                        } else {
-                            sentenceHtml += `<button type="button" class="cloze-blank" onclick="handleLongClueBlank(${index}, ${b}, this)">[ Gap ${b + 1} ]</button>`;
-                        }
+                        sentenceHtml += val ? `<button type="button" class="cloze-blank filled-correct">${val}</button>` : `<button type="button" class="cloze-blank" onclick="handleLongClueBlank(${index}, ${b}, this)">[ Gap ${b + 1} ]</button>`;
                     }
                     sentenceHtml += item.scaffold.parts[4];
-
                     const bankHtml = shuffledBank.map(word => {
                         const isUsed = placed.includes(word);
                         return `<button type="button" onclick="handleLongClueChip(${index}, '${word.replace(/'/g, "\\'")}', this)" class="long-clue-chip word-chip ${isUsed ? 'used' : ''} bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm px-4 py-2 rounded-xl border border-slate-900 shadow-sm">${word}</button>`;
                     }).join('');
 
-                    html += `
-                        <div class="bg-emerald-50/70 border-2 border-emerald-400/70 rounded-2xl p-5 mb-4">
-                            <div class="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-emerald-700 mb-3">
-                                <i class="ph-fill ph-lifebuoy text-base"></i> Scaffolded Help Active (Max Score: 2 / ${item.maxMarks} Marks)
-                            </div>
-                            <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 text-base leading-loose text-slate-800 mb-4 shadow-inner">
-                                ${sentenceHtml}
-                            </div>
-                            <div>
-                                <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Tap a missing word below, then tap a gap above:</p>
-                                <div class="flex flex-wrap gap-2">${bankHtml}</div>
-                            </div>
-                        </div>
-                        <button onclick="submitLongClue(${index})" ${allFilled ? '' : 'disabled'} class="mt-2 w-full ${allFilled ? 'bg-slate-800 hover:bg-slate-700 cursor-pointer' : 'bg-slate-400 cursor-not-allowed'} text-white font-bold py-4 rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 text-lg">
-                            <i class="ph-bold ph-check-square-offset"></i> ${allFilled ? 'Submit Gap-Fill & Reveal Model Answer (Max 2 Marks)' : 'Fill all 4 gaps above to unlock marking'}
-                        </button>
-                    `;
+                    html += `<div class="bg-emerald-50/70 border-2 border-emerald-400/70 rounded-2xl p-5 mb-4"><div class="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-emerald-700 mb-3"><i class="ph-fill ph-lifebuoy text-base"></i> Scaffolded Help Active (Max Score: 2 / ${item.maxMarks} Marks)</div><div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 text-base leading-loose text-slate-800 mb-4 shadow-inner">${sentenceHtml}</div><div><p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Tap a missing word below, then tap a gap above:</p><div class="flex flex-wrap gap-2">${bankHtml}</div></div></div><button onclick="submitLongClue(${index})" ${allFilled ? '' : 'disabled'} class="mt-2 w-full ${allFilled ? 'bg-slate-800 hover:bg-slate-700 cursor-pointer' : 'bg-slate-400 cursor-not-allowed'} text-white font-bold py-4 rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 text-lg"><i class="ph-bold ph-check-square-offset"></i> ${allFilled ? 'Submit Gap-Fill & Reveal Model Answer (Max 2 Marks)' : 'Fill all 4 gaps above to unlock marking'}</button>`;
                 } else {
                     const savedText = s.longAnswersText[index] || '';
+                    const { stage, matched, keywords, words } = getLongGrowthStage(index);
+                    const { svg, label } = getGrowthVisualHtml(stage);
+                    const kwHtml = keywords.map(kw => {
+                        const hit = matched.includes(kw);
+                        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${hit ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm' : 'bg-white text-slate-400 border-dashed border-slate-300'}">${hit ? '<i class="ph-fill ph-check-circle text-amber-300"></i>' : '<i class="ph-bold ph-lock-simple"></i>'} ${hit ? kw : 'Key term'}</span>`;
+                    }).join('');
+
                     html += `
-                        <div class="relative mt-2">
-                            <textarea id="long-input-${index}" placeholder="Type or dictate your Higher Tier answer here..." oninput="state['${currentUnitId}'].longAnswersText[${index}] = this.value" class="w-full h-40 p-4 border-2 rounded-xl outline-none resize-none transition-colors border-slate-200 focus:border-amber-400 bg-slate-50 text-slate-700 text-base placeholder-slate-400">${savedText}</textarea>
-                            <button id="dictate-btn-${index}" onclick="toggleDictation(${index})" class="absolute bottom-4 right-4 p-3 rounded-full shadow-md transition-all bg-white text-slate-500 hover:text-amber-500 border border-slate-200 cursor-pointer" title="Dictate Answer">
-                                <i class="ph-fill ph-microphone text-xl"></i>
-                            </button>
+                        <div class="flex flex-col md:flex-row gap-4 mt-2">
+                            <div class="flex-1 flex flex-col">
+                                <div class="relative flex-1 flex flex-col">
+                                    <textarea id="long-input-${index}" placeholder="Type or dictate your Higher Tier answer here..." oninput="handleLongTyping(${index}, this.value)" class="w-full h-44 p-4 border-2 rounded-xl outline-none resize-none transition-colors border-slate-200 focus:border-amber-400 bg-slate-50 text-slate-700 text-base placeholder-slate-400">${savedText}</textarea>
+                                    <button id="dictate-btn-${index}" onclick="toggleDictation(${index})" class="absolute bottom-4 right-4 p-3 rounded-full shadow-md transition-all bg-white text-slate-500 hover:text-amber-500 border border-slate-200 cursor-pointer" title="Dictate Answer">
+                                        <i class="ph-fill ph-microphone text-xl"></i>
+                                    </button>
+                                </div>
+                                <div class="mt-2.5 flex flex-wrap items-center gap-1.5" id="long-kw-pills-${index}">${kwHtml}</div>
+                            </div>
+                            <div id="long-growth-box-${index}" class="w-full md:w-44 shrink-0 bg-gradient-to-b from-white to-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-inner">
+                                ${svg}
+                                <div class="text-xs font-black uppercase tracking-wider text-emerald-800 mt-1">${label}</div>
+                                <div class="text-[11px] font-bold text-slate-500 mt-0.5">Stage ${stage} / 6 • ${words} words</div>
+                                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-2">
+                                    <div class="h-full bg-gradient-to-r from-emerald-500 to-amber-500 transition-all duration-300" style="width: ${(stage / 6) * 100}%"></div>
+                                </div>
+                            </div>
                         </div>
                         <button onclick="submitLong(${index})" class="mt-6 w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-4 rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 text-lg cursor-pointer">
                             <i class="ph-bold ph-check-square-offset"></i> Submit &amp; Reveal Perfect Answer
@@ -2034,19 +2237,13 @@
                 const userText = s.longAnswersText[index] || 'No answer provided.';
                 html += `
                     <div class="bg-slate-50 p-5 rounded-xl mb-4 border border-slate-200">
-                        <div class="font-bold text-slate-500 mb-2 uppercase tracking-wider text-xs flex items-center gap-2">
-                            <i class="ph-fill ph-user text-lg"></i> Your Answer:
-                        </div>
+                        <div class="font-bold text-slate-500 mb-2 uppercase tracking-wider text-xs flex items-center gap-2"><i class="ph-fill ph-user text-lg"></i> Your Answer:</div>
                         <div class="text-slate-700 whitespace-pre-line font-medium leading-relaxed">${escapeHtml(userText)}</div>
                     </div>
-
                     <div class="bg-blue-50 p-6 rounded-xl mb-6 border border-blue-200 shadow-inner">
-                        <div class="font-bold text-blue-700 mb-3 uppercase tracking-wider text-xs flex items-center gap-2">
-                            <i class="ph-fill ph-star text-lg"></i> Perfect Model Answer:
-                        </div>
+                        <div class="font-bold text-blue-700 mb-3 uppercase tracking-wider text-xs flex items-center gap-2"><i class="ph-fill ph-star text-lg"></i> Perfect Model Answer:</div>
                         <div class="text-slate-700 whitespace-pre-line font-medium leading-relaxed">${item.model}</div>
                     </div>
-
                     <div class="flex flex-col md:flex-row items-center justify-between bg-white p-5 rounded-xl border border-slate-200 shadow-sm mb-4">
                         <div class="mb-4 md:mb-0 text-center md:text-left">
                             <span class="font-bold text-slate-800 block text-lg">Assess Your Answer</span>
@@ -2055,22 +2252,16 @@
                         <div class="flex gap-2 flex-wrap justify-center">
                             ${Array.from({ length: item.maxMarks + 1 }, (_, m) => {
                                 const disabledBtn = m > maxAllowedMarks;
-                                return `
-                                <button onclick="handleLongScoreClick(${index},${m})" ${disabledBtn ? 'disabled' : ''} class="w-12 h-12 rounded-xl font-bold text-lg transition-all shadow-sm ${disabledBtn ? 'bg-slate-100 text-slate-300 border border-slate-200 cursor-not-allowed' : (s.longScores[index] === m ? 'bg-amber-500 text-white border-2 border-amber-600 scale-110 shadow-md cursor-pointer' : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50 hover:text-amber-600 cursor-pointer')}">
-                                    ${m}
-                                </button>
-                            `;}).join('')}
+                                return `<button onclick="handleLongScoreClick(${index},${m})" ${disabledBtn ? 'disabled' : ''} class="w-12 h-12 rounded-xl font-bold text-lg transition-all shadow-sm ${disabledBtn ? 'bg-slate-100 text-slate-300 border border-slate-200 cursor-not-allowed' : (s.longScores[index] === m ? 'bg-amber-500 text-white border-2 border-amber-600 scale-110 shadow-md cursor-pointer' : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50 hover:text-amber-600 cursor-pointer')}">${m}</button>`;
+                            }).join('')}
                         </div>
                     </div>
                 `;
-
                 if (showImprovementPrompt) {
                     html += `
                         <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400 animate-fade-in">
                             <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="text-xs font-black uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
-                                    <i class="ph-fill ph-sparkle text-base"></i> Reflection Bonus (+2 Marks)
-                                </span>
+                                <span class="text-xs font-black uppercase tracking-wider text-emerald-700 flex items-center gap-1.5"><i class="ph-fill ph-sparkle text-base"></i> Reflection Bonus (+2 Marks)</span>
                                 ${impClaimed ? '<span class="text-xs font-bold bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">+2 Bonus Added!</span>' : ''}
                             </div>
                             <p class="text-xs sm:text-sm text-slate-700 mb-3">You scored <strong>${currentScore} / ${item.maxMarks}</strong>. Type one thing you need to improve after reading the model answer to earn <strong>+2 bonus marks</strong>:</p>
@@ -2082,20 +2273,9 @@
                         </div>
                     `;
                 }
-
-                if (index < data.long.length - 1) {
-                    html += `
-                        <button onclick="nextLongQuestion()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 text-lg cursor-pointer">
-                            Next Question <i class="ph-bold ph-arrow-right"></i>
-                        </button>
-                    `;
-                } else {
-                    html += `
-                        <button onclick="switchActivity('report')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 text-lg cursor-pointer">
-                            <i class="ph-bold ph-chart-bar"></i> View Dashboard
-                        </button>
-                    `;
-                }
+                html += index < data.long.length - 1
+                    ? `<button onclick="nextLongQuestion()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 text-lg cursor-pointer">Next Question <i class="ph-bold ph-arrow-right"></i></button>`
+                    : `<button onclick="switchActivity('report')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 text-lg cursor-pointer"><i class="ph-bold ph-chart-bar"></i> View Dashboard</button>`;
             }
             div.innerHTML = html;
             list.appendChild(div);
@@ -2106,14 +2286,10 @@
             const item = APP_DATA[currentUnitId].long[idx];
             const placed = s.cluePlaced[idx] || [];
             let builtSentence = '';
-            for (let b = 0; b < 4; b++) {
-                builtSentence += item.scaffold.parts[b] + (placed[b] || '');
-            }
+            for (let b = 0; b < 4; b++) builtSentence += item.scaffold.parts[b] + (placed[b] || '');
             builtSentence += item.scaffold.parts[4];
             s.longAnswersText[idx] = `[Guided Gap-Fill] ${builtSentence}`;
-            s.longScores[idx] = 2;
-            updateRankBar();
-            renderLongAnswers();
+            s.longScores[idx] = 2; updateRankBar(); renderLongAnswers();
         }
 
         function handleLongScoreClick(idx, score) {
@@ -2124,137 +2300,67 @@
                 document.getElementById('honesty-modal-score').innerText = `${score} / ${maxM}`;
                 document.getElementById('honesty-modal-btn-score').innerText = score;
                 const modal = document.getElementById('honesty-modal');
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-                return;
+                modal.classList.remove('hidden'); modal.classList.add('flex'); return;
             }
             applyLongScore(idx, score);
         }
 
         function rereadFromHonestyModal() {
             const modal = document.getElementById('honesty-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
         }
 
         function confirmHonestyModal() {
             const s = state[currentUnitId];
             const score = s.pendingHonestyScore;
             rereadFromHonestyModal();
-            if (score !== null) {
-                applyLongScore(s.longActiveIdx, score);
-                s.pendingHonestyScore = null;
-            }
+            if (score !== null) { applyLongScore(s.longActiveIdx, score); s.pendingHonestyScore = null; }
         }
 
         function claimLongImprovement(idx) {
             const s = state[currentUnitId];
-            const val = (s.improvements[idx] || '').trim();
-            if (val.length < 8) {
-                const err = document.getElementById(`long-imp-err-${idx}`);
-                if (err) err.classList.remove('hidden');
-                return;
-            }
-            s.improvementClaimed[idx] = true;
-            updateStreakUI(true, 1);
-            renderLongAnswers();
+            if ((s.improvements[idx] || '').trim().length < 8) { const err = document.getElementById(`long-imp-err-${idx}`); if (err) err.classList.remove('hidden'); return; }
+            s.improvementClaimed[idx] = true; updateStreakUI(true, 1); renderLongAnswers();
         }
 
         function applyLongScore(idx, score) {
             const s = state[currentUnitId];
             const maxM = APP_DATA[currentUnitId].long[idx].maxMarks;
             s.longScores[idx] = score;
-            if (score > (maxM - 2)) {
-                delete s.improvementClaimed[idx];
-            }
-            if (score >= Math.ceil(maxM * 0.75)) {
-                updateStreakUI(true);
-            } else {
-                updateRankBar();
-            }
+            if (score > (maxM - 2)) delete s.improvementClaimed[idx];
+            if (score >= Math.ceil(maxM * 0.75)) updateStreakUI(true); else updateRankBar();
             renderLongAnswers();
         }
 
-        function nextLongQuestion() {
-            const s = state[currentUnitId];
-            s.longActiveIdx++;
-            renderLongAnswers();
-        }
-
-        function prevLongQuestion() {
-            const s = state[currentUnitId];
-            if (s.longActiveIdx > 0) {
-                s.longActiveIdx--;
-                renderLongAnswers();
-            }
-        }
-
-        function skipLongQuestion() {
-            const s = state[currentUnitId];
-            const totalQs = APP_DATA[currentUnitId].long.length;
-            s.longActiveIdx = (s.longActiveIdx + 1) % totalQs;
-            renderLongAnswers();
-        }
-
-        function jumpToLongQuestion(idx) {
-            const s = state[currentUnitId];
-            s.longActiveIdx = idx;
-            renderLongAnswers();
-        }
+        function nextLongQuestion() { state[currentUnitId].longActiveIdx++; renderLongAnswers(); }
+        function prevLongQuestion() { if (state[currentUnitId].longActiveIdx > 0) { state[currentUnitId].longActiveIdx--; renderLongAnswers(); } }
+        function skipLongQuestion() { state[currentUnitId].longActiveIdx = (state[currentUnitId].longActiveIdx + 1) % APP_DATA[currentUnitId].long.length; renderLongAnswers(); }
+        function jumpToLongQuestion(idx) { state[currentUnitId].longActiveIdx = idx; renderLongAnswers(); }
 
         function toggleDictation(idx) {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) {
-                showToast("Speech dictation is not supported in your browser.", "ph-warning");
-                return;
-            }
-
+            if (!SpeechRecognition) { showToast("Speech dictation is not supported in your browser.", "ph-warning"); return; }
             const btn = document.getElementById(`dictate-btn-${idx}`);
             const input = document.getElementById(`long-input-${idx}`);
-
-            if (activeDictationId === idx && dictationRecognition) {
-                dictationRecognition.stop();
-                return;
-            }
-
+            if (activeDictationId === idx && dictationRecognition) { dictationRecognition.stop(); return; }
             if (dictationRecognition) dictationRecognition.stop();
 
             dictationRecognition = new SpeechRecognition();
-            dictationRecognition.continuous = false;
-            dictationRecognition.interimResults = false;
-            dictationRecognition.lang = 'en-GB';
-
-            dictationRecognition.onstart = () => {
-                activeDictationId = idx;
-                btn.classList.add('animate-record');
-                showToast("Listening...", "ph-microphone");
-            };
-
+            dictationRecognition.continuous = false; dictationRecognition.interimResults = false; dictationRecognition.lang = 'en-GB';
+            dictationRecognition.onstart = () => { activeDictationId = idx; btn.classList.add('animate-record'); showToast("Listening...", "ph-microphone"); };
             dictationRecognition.onresult = (event) => {
                 const transcript = event.results[0][0].transcript;
                 input.value = input.value ? input.value + " " + transcript : transcript;
-                state[currentUnitId].longAnswersText[idx] = input.value;
+                handleLongTyping(idx, input.value);
             };
-
-            dictationRecognition.onerror = (event) => {
-                showToast(`Audio Error: ${event.error}`, "ph-warning");
-            };
-
-            dictationRecognition.onend = () => {
-                activeDictationId = null;
-                btn.classList.remove('animate-record');
-            };
-
+            dictationRecognition.onerror = (event) => { showToast(`Audio Error: ${event.error}`, "ph-warning"); };
+            dictationRecognition.onend = () => { activeDictationId = null; btn.classList.remove('animate-record'); };
             dictationRecognition.start();
         }
 
         function submitLong(idx) {
-            const input = document.getElementById(`long-input-${idx}`);
-            const text = input.value.trim();
-            if (text.length < 5) {
-                showToast("Please provide a longer answer before marking.", "ph-warning-circle");
-                return;
-            }
+            const text = document.getElementById(`long-input-${idx}`).value.trim();
+            if (text.length < 5) { showToast("Please provide a longer answer before marking.", "ph-warning-circle"); return; }
             state[currentUnitId].longAnswersText[idx] = text;
             state[currentUnitId].longScores[idx] = 0;
             renderLongAnswers();
@@ -2268,59 +2374,37 @@
         function syncResourcesUI() {
             const act = state[currentUnitId].actionState;
             const links = UNIT_TAILORED_LINKS[currentUnitId] || UNIT_TAILORED_LINKS.t1;
-
             document.getElementById('res-link-practical').href = links.practicalUrl;
             document.getElementById('res-title-practical').innerText = links.practicalTitle;
             document.getElementById('res-desc-practical').innerText = links.practicalDesc;
-
             document.getElementById('res-link-bitesize').href = links.bitesizeUrl;
             document.getElementById('res-title-bitesize').innerText = links.bitesizeTitle;
             document.getElementById('res-desc-bitesize').innerText = links.bitesizeDesc;
 
-            ['pastPapers', 'rewatchPAGs', 'flashcards', 'glossary', 'copyWork', 'seeTeacher', 'none'].forEach(a => {
-                const cb = document.getElementById(`chk-${a}`);
-                if (cb) cb.checked = !!act[a];
-            });
+            ['pastPapers', 'rewatchPAGs', 'flashcards', 'glossary', 'copyWork', 'seeTeacher', 'none'].forEach(a => { const cb = document.getElementById(`chk-${a}`); if (cb) cb.checked = !!act[a]; });
             document.getElementById('input-flashcards').classList.toggle('hidden', !act.flashcards);
             document.getElementById('input-glossary').classList.toggle('hidden', !act.glossary);
             document.getElementById('input-copyWork').classList.toggle('hidden', !act.copyWork);
             document.getElementById('input-seeTeacher').classList.toggle('hidden', !act.seeTeacher);
-
             document.getElementById('val-flashcards').value = act.flashcardTopic || '';
             document.getElementById('val-glossary').value = act.glossaryWords || '';
             document.getElementById('val-copyWho').value = act.copyWho || '';
             document.getElementById('val-copyDate').value = act.copyDate || '';
             document.getElementById('val-seeTeacher').value = act.teacherDate || '';
 
-            if (act.submitted) {
-                document.getElementById('action-plan-section').classList.add('hidden');
-                document.getElementById('resources-grid').classList.remove('hidden');
-                document.getElementById('resources-intro').innerText = `Revision links unlocked for ${APP_DATA[currentUnitId].title}! Use the tailored Triple practicals, BBC Bitesize guide, AQA 8461 Paper 1 past papers, and Whole of Paper 1 video below.`;
-            } else {
-                document.getElementById('action-plan-section').classList.remove('hidden');
-                document.getElementById('resources-grid').classList.add('hidden');
-                document.getElementById('resources-intro').innerText = "Reflect on what you could do better to earn up to +6 bonus marks and unlock unit-tailored Freesciencelessons Required Practicals (including Triple-only practicals), BBC Bitesize Triple Biology, AQA 8461 Paper 1 Past Papers, and the Whole of Paper 1 video.";
-            }
+            document.getElementById('action-plan-section').classList.toggle('hidden', act.submitted);
+            document.getElementById('resources-grid').classList.toggle('hidden', !act.submitted);
+            document.getElementById('resources-intro').innerText = act.submitted
+                ? `Revision links unlocked for ${APP_DATA[currentUnitId].title}! Use the tailored Triple practicals, BBC Bitesize guide, AQA 8461 Paper 1 past papers, and Whole of Paper 1 video below.`
+                : "Reflect on what you could do better to earn up to +6 bonus marks and unlock unit-tailored Freesciencelessons Required Practicals, BBC Bitesize Triple Biology, AQA 8461 Paper 1 Past Papers, and the Whole of Paper 1 video.";
         }
 
         function toggleAction(action) {
             const act = state[currentUnitId].actionState;
             const cb = document.getElementById(`chk-${action}`);
-            if (action === 'none') {
-                if (cb.checked) {
-                    ['pastPapers', 'rewatchPAGs', 'flashcards', 'glossary', 'copyWork', 'seeTeacher'].forEach(a => {
-                        document.getElementById(`chk-${a}`).checked = false;
-                        act[a] = false;
-                    });
-                }
-            } else {
-                if (cb.checked) {
-                    document.getElementById('chk-none').checked = false;
-                    act.none = false;
-                }
-            }
+            if (action === 'none' && cb.checked) { ['pastPapers', 'rewatchPAGs', 'flashcards', 'glossary', 'copyWork', 'seeTeacher'].forEach(a => { document.getElementById(`chk-${a}`).checked = false; act[a] = false; }); }
+            else if (cb.checked) { document.getElementById('chk-none').checked = false; act.none = false; }
             act[action] = cb.checked;
-
             document.getElementById('input-flashcards').classList.toggle('hidden', !act.flashcards);
             document.getElementById('input-glossary').classList.toggle('hidden', !act.glossary);
             document.getElementById('input-copyWork').classList.toggle('hidden', !act.copyWork);
@@ -2331,54 +2415,22 @@
             const act = state[currentUnitId].actionState;
             if (act.flashcards) act.flashcardTopic = document.getElementById('val-flashcards').value.trim();
             if (act.glossary) act.glossaryWords = document.getElementById('val-glossary').value.trim();
-            if (act.copyWork) {
-                act.copyWho = document.getElementById('val-copyWho').value.trim();
-                act.copyDate = document.getElementById('val-copyDate').value.trim();
-            }
+            if (act.copyWork) { act.copyWho = document.getElementById('val-copyWho').value.trim(); act.copyDate = document.getElementById('val-copyDate').value.trim(); }
             if (act.seeTeacher) act.teacherDate = document.getElementById('val-seeTeacher').value.trim();
-
-            act.submitted = true;
-            syncResourcesUI();
-            updateRankBar();
-            playLabSound('correct');
+            act.submitted = true; syncResourcesUI(); updateRankBar(); playLabSound('correct');
         }
 
         function calculateBonusAndList(unitId) {
             const act = state[unitId].actionState;
-            let rawBonus = 0;
-            let actionListHtml = "";
-
-            if (act.pastPapers) {
-                rawBonus += 3;
-                actionListHtml += "<div>• AQA Triple Biology (8461) Paper 1 past papers</div>";
-            }
-            if (act.rewatchPAGs) {
-                rawBonus += 3;
-                actionListHtml += "<div>• Freesciencelessons Triple Required Practical videos</div>";
-            }
-            if (act.flashcards) {
-                if (act.flashcardTopic) rawBonus += 3;
-                actionListHtml += `<div>• Flashcards (Topic: <span class="font-bold text-slate-800">${escapeHtml(act.flashcardTopic || 'Not specified')}</span>)</div>`;
-            }
-            if (act.glossary) {
-                if (act.glossaryWords) rawBonus += 3;
-                actionListHtml += `<div>• Triple Glossary (Words: <span class="font-bold text-slate-800">${escapeHtml(act.glossaryWords || 'Not specified')}</span>)</div>`;
-            }
-            if (act.copyWork) {
-                if (act.copyWho || act.copyDate) rawBonus += 3;
-                actionListHtml += `<div>• Copy missed notes (From: <span class="font-bold text-slate-800">${escapeHtml(act.copyWho || 'N/A')}</span> on <span class="font-bold text-slate-800">${escapeHtml(act.copyDate || 'N/A')}</span>)</div>`;
-            }
-            if (act.seeTeacher) {
-                if (act.teacherDate) rawBonus += 3;
-                actionListHtml += `<div>• Speak to Mr A Reeve (Date: <span class="font-bold text-slate-800">${escapeHtml(act.teacherDate || 'N/A')}</span>)</div>`;
-            }
-
-            if (act.none || actionListHtml === "") {
-                actionListHtml = "<div class='italic text-slate-400'>No next steps selected yet.</div>";
-            }
-
-            const cappedBonus = Math.min(rawBonus, 6);
-            return { bonus: cappedBonus, html: actionListHtml };
+            let rawBonus = 0, actionListHtml = "";
+            if (act.pastPapers) { rawBonus += 3; actionListHtml += "<div>• AQA Triple Biology (8461) Paper 1 past papers</div>"; }
+            if (act.rewatchPAGs) { rawBonus += 3; actionListHtml += "<div>• Freesciencelessons Triple Required Practical videos</div>"; }
+            if (act.flashcards) { if (act.flashcardTopic) rawBonus += 3; actionListHtml += `<div>• Flashcards (Topic: <span class="font-bold text-slate-800">${escapeHtml(act.flashcardTopic || 'Not specified')}</span>)</div>`; }
+            if (act.glossary) { if (act.glossaryWords) rawBonus += 3; actionListHtml += `<div>• Triple Glossary (Words: <span class="font-bold text-slate-800">${escapeHtml(act.glossaryWords || 'Not specified')}</span>)</div>`; }
+            if (act.copyWork) { if (act.copyWho || act.copyDate) rawBonus += 3; actionListHtml += `<div>• Copy missed notes (From: <span class="font-bold text-slate-800">${escapeHtml(act.copyWho || 'N/A')}</span> on <span class="font-bold text-slate-800">${escapeHtml(act.copyDate || 'N/A')}</span>)</div>`; }
+            if (act.seeTeacher) { if (act.teacherDate) rawBonus += 3; actionListHtml += `<div>• Speak to Mr A Reeve (Date: <span class="font-bold text-slate-800">${escapeHtml(act.teacherDate || 'N/A')}</span>)</div>`; }
+            if (act.none || actionListHtml === "") actionListHtml = "<div class='italic text-slate-400'>No next steps selected yet.</div>";
+            return { bonus: Math.min(rawBonus, 6), html: actionListHtml };
         }
 
         /**
@@ -2389,89 +2441,37 @@
         function renderMaths() {
             const data = APP_DATA[currentUnitId];
             const s = state[currentUnitId];
-            const list = document.getElementById('maths-list');
-            list.innerHTML = '';
-
+            const list = document.getElementById('maths-list'); list.innerHTML = '';
             document.getElementById('maths-score').nextSibling.textContent = ` / ${data.questions.length}`;
             document.getElementById('maths-score').innerText = s.correct;
 
             data.questions.forEach((item, index) => {
                 const div = document.createElement('div');
                 div.className = "bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col md:flex-row gap-4 justify-between items-start md:items-center";
-
-                let html = `
-                    <div class="flex-1">
-                        <span class="font-bold text-blue-600 bg-blue-100 px-2 py-1 rounded text-sm mr-2 border border-blue-200">Q${index + 1}</span>
-                        <span class="font-semibold text-slate-700">${item.q}</span>
-                        <div class="text-sm font-medium text-amber-600 bg-amber-50 border border-amber-200 p-2 rounded-lg mt-3 flex items-start gap-2">
-                            <i class="ph-bold ph-lightbulb mt-0.5"></i> <span>${item.hint}</span>
-                        </div>
-                    </div>
-                `;
-
+                let html = `<div class="flex-1"><span class="font-bold text-blue-600 bg-blue-100 px-2 py-1 rounded text-sm mr-2 border border-blue-200">Q${index + 1}</span><span class="font-semibold text-slate-700">${item.q}</span><div class="text-sm font-medium text-amber-600 bg-amber-50 border border-amber-200 p-2 rounded-lg mt-3 flex items-start gap-2"><i class="ph-bold ph-lightbulb mt-0.5"></i> <span>${item.hint}</span></div></div>`;
                 if (!s.submitted[index]) {
-                    html += `
-                        <div class="w-full md:w-auto shrink-0 flex flex-row items-center gap-2 mt-3 md:mt-0">
-                            <input type="text" id="maths-input-${index}" placeholder="Answer" oninput="state['${currentUnitId}'].answers[${index}] = this.value" value="${s.answers[index] || ''}" class="w-full md:w-32 p-3 border-2 rounded-lg text-center font-bold outline-none border-slate-300 focus:border-blue-500 bg-white transition-colors">
-                            <button onclick="submitMaths(${index})" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 px-5 rounded-lg shadow-sm transition-colors whitespace-nowrap cursor-pointer">
-                                Check
-                            </button>
-                        </div>
-                    `;
+                    html += `<div class="w-full md:w-auto shrink-0 flex flex-row items-center gap-2 mt-3 md:mt-0"><input type="text" id="maths-input-${index}" placeholder="Answer" oninput="state['${currentUnitId}'].answers[${index}] = this.value" value="${s.answers[index] || ''}" class="w-full md:w-32 p-3 border-2 rounded-lg text-center font-bold outline-none border-slate-300 focus:border-blue-500 bg-white transition-colors"><button onclick="submitMaths(${index})" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 px-5 rounded-lg shadow-sm transition-colors whitespace-nowrap cursor-pointer">Check</button></div>`;
                 } else {
                     const uAns = s.answers[index] || '';
                     const isCorrect = uAns.trim().toLowerCase() === item.a.toLowerCase();
-
-                    html += `
-                        <div class="w-full md:w-80 shrink-0 flex flex-col gap-2 mt-3 md:mt-0">
-                            <div class="flex items-center gap-2 w-full">
-                                <div class="w-full p-3 border-2 rounded-lg text-center font-bold ${isCorrect ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-red-500 bg-red-50 text-red-700'}">
-                                    ${escapeHtml(uAns) || '-'}
-                                </div>
-                                <i class="ph-fill ${isCorrect ? 'ph-check-circle text-emerald-500' : 'ph-x-circle text-red-500'} text-3xl shrink-0"></i>
-                            </div>
-                            <div class="text-xs bg-white p-3 rounded border border-slate-200 text-slate-600 font-medium whitespace-pre-line shadow-inner">
-                                <span class="font-bold text-blue-600 block mb-1">Correct Answer: ${item.a}</span>
-                                <span class="font-bold text-slate-700 block mb-1">Working:</span>${item.working}
-                            </div>
-                        </div>
-                    `;
+                    html += `<div class="w-full md:w-80 shrink-0 flex flex-col gap-2 mt-3 md:mt-0"><div class="flex items-center gap-2 w-full"><div class="w-full p-3 border-2 rounded-lg text-center font-bold ${isCorrect ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-red-500 bg-red-50 text-red-700'}">${escapeHtml(uAns) || '-'}</div><i class="ph-fill ${isCorrect ? 'ph-check-circle text-emerald-500' : 'ph-x-circle text-red-500'} text-3xl shrink-0"></i></div><div class="text-xs bg-white p-3 rounded border border-slate-200 text-slate-600 font-medium whitespace-pre-line shadow-inner"><span class="font-bold text-blue-600 block mb-1">Correct Answer: ${item.a}</span><span class="font-bold text-slate-700 block mb-1">Working:</span>${item.working}</div></div>`;
                 }
-
-                div.innerHTML = html;
-                list.appendChild(div);
+                div.innerHTML = html; list.appendChild(div);
             });
         }
 
         function submitMaths(idx) {
             const data = APP_DATA[currentUnitId];
             const s = state[currentUnitId];
-
             const input = document.getElementById(`maths-input-${idx}`);
-            if (input) {
-                s.answers[idx] = input.value;
-            }
-
+            if (input) s.answers[idx] = input.value;
             s.submitted[idx] = true;
-
-            const isCorrect = (s.answers[idx] || '').trim().toLowerCase() === data.questions[idx].a.toLowerCase();
-            if (isCorrect) {
-                s.correct++;
-                updateStreakUI(true);
-            } else {
-                updateStreakUI(false);
-            }
-
+            if ((s.answers[idx] || '').trim().toLowerCase() === data.questions[idx].a.toLowerCase()) { s.correct++; updateStreakUI(true); }
+            else updateStreakUI(false);
             renderMaths();
-
-            const allSubmitted = data.questions.every((_, i) => s.submitted[i]);
-            if (allSubmitted) {
-                if (s.correct === data.questions.length) {
-                    showToast("Perfect calculations!", "ph-check-circle");
-                    triggerLockedInOverlay();
-                } else {
-                    showToast(`You scored ${s.correct}/${data.questions.length}. Review the workings.`, "ph-info");
-                }
+            if (data.questions.every((_, i) => s.submitted[i])) {
+                if (s.correct === data.questions.length) { showToast("Perfect calculations!", "ph-check-circle"); triggerLockedInOverlay(); }
+                else showToast(`You scored ${s.correct}/${data.questions.length}. Review the workings.`, "ph-info");
             }
         }
 
@@ -2482,12 +2482,8 @@
          */
         function selectAvatar(iconClass, btnEl) {
             selectedAvatarIcon = iconClass;
-            document.querySelectorAll('.avatar-opt').forEach(b => {
-                b.classList.remove('selected', 'border-emerald-500', 'bg-emerald-50');
-                b.classList.add('border-slate-200', 'bg-white');
-            });
-            btnEl.classList.remove('border-slate-200', 'bg-white');
-            btnEl.classList.add('selected', 'border-emerald-500', 'bg-emerald-50');
+            document.querySelectorAll('.avatar-opt').forEach(b => { b.classList.remove('selected', 'border-emerald-500', 'bg-emerald-50'); b.classList.add('border-slate-200', 'bg-white'); });
+            btnEl.classList.remove('border-slate-200', 'bg-white'); btnEl.classList.add('selected', 'border-emerald-500', 'bg-emerald-50');
         }
 
         function handleReportClick() {
@@ -2495,22 +2491,15 @@
             document.getElementById('name-modal').classList.add('flex');
             document.getElementById('student-name-input').focus();
         }
-
         function closeNameModal() {
             document.getElementById('name-modal').classList.add('hidden');
             document.getElementById('name-modal').classList.remove('flex');
         }
-
         function saveNameAndShowScorecard() {
             const input = document.getElementById('student-name-input');
             const name = input.value.trim();
-            if (name) {
-                closeNameModal();
-                generateScorecard(name);
-            } else {
-                input.classList.add('border-red-500', 'animate-shake', 'bg-red-50');
-                setTimeout(() => input.classList.remove('animate-shake', 'border-red-500', 'bg-red-50'), 400);
-            }
+            if (name) { closeNameModal(); generateScorecard(name); }
+            else { input.classList.add('border-red-500', 'animate-shake', 'bg-red-50'); setTimeout(() => input.classList.remove('animate-shake', 'border-red-500', 'bg-red-50'), 400); }
         }
 
         function generateScorecard(name) {
@@ -2527,36 +2516,25 @@
             if (data.type === 'standard') {
                 document.getElementById('sc-standard-stats').classList.remove('hidden');
                 document.getElementById('sc-maths-stats').classList.add('hidden');
-
                 document.getElementById('sc-match').innerText = s.matchScoredIds.length;
                 document.getElementById('sc-total-match-display').innerText = `/ ${data.match.length}`;
-
                 document.getElementById('sc-mcq').innerText = s.mcqCorrect;
                 document.getElementById('sc-total-mcq').innerText = s.mcqTotal;
 
-                let longBase = 0;
-                let longMax = 0;
-                data.long.forEach((l, i) => {
-                    longBase += (s.longScores[i] || 0);
-                    longMax += l.maxMarks;
-                });
+                let longBase = 0, longMax = 0;
+                data.long.forEach((l, i) => { longBase += (s.longScores[i] || 0); longMax += l.maxMarks; });
                 const claimedIndices = Object.keys(s.improvementClaimed).filter(k => s.improvementClaimed[k]);
                 const longImpBonus = claimedIndices.length * 2;
-                const longTotal = Math.min(longMax, longBase + longImpBonus);
-
-                document.getElementById('sc-long').innerText = longTotal;
+                document.getElementById('sc-long').innerText = Math.min(longMax, longBase + longImpBonus);
                 document.getElementById('sc-total-long').innerText = longMax;
 
                 const impBox = document.getElementById('sc-long-imp-box');
                 if (claimedIndices.length > 0) {
                     const firstIdx = claimedIndices[0];
-                    const singleImpText = s.improvements[firstIdx] || '';
                     document.getElementById('sc-long-bonus').innerText = longImpBonus;
-                    document.getElementById('sc-long-imp-text').innerText = `Q${parseInt(firstIdx) + 1}: "${singleImpText}"`;
+                    document.getElementById('sc-long-imp-text').innerText = `Q${parseInt(firstIdx) + 1}: "${s.improvements[firstIdx] || ''}"`;
                     impBox.classList.remove('hidden');
-                } else {
-                    impBox.classList.add('hidden');
-                }
+                } else impBox.classList.add('hidden');
             } else {
                 document.getElementById('sc-standard-stats').classList.add('hidden');
                 document.getElementById('sc-long-imp-box').classList.add('hidden');
@@ -2569,24 +2547,19 @@
             document.getElementById('sc-total').innerText = totalWithBonus;
             document.getElementById('sc-max').innerText = possibleTotal;
             document.getElementById('sc-percent').innerText = percent;
-
             const now = new Date();
             document.getElementById('sc-timestamp').innerText = `${now.toLocaleDateString('en-GB')} at ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 
             document.getElementById('scorecard-modal').classList.remove('hidden');
             document.getElementById('scorecard-modal').classList.add('flex');
-            playLabSound('fanfare');
-            triggerCelebrationBurst();
+            playLabSound('fanfare'); triggerCelebrationBurst();
 
             try {
                 if ('speechSynthesis' in window) {
                     window.speechSynthesis.cancel();
-                    const utterance = new SpeechSynthesisUtterance(
-                        `Well done ${name}. You achieved the rank of ${rank} in ${data.title}.`
-                    );
+                    const utterance = new SpeechSynthesisUtterance(`Well done ${name}. You achieved the rank of ${rank} in ${data.title}.`);
                     utterance.lang = 'en-GB';
-                    const voices = window.speechSynthesis.getVoices();
-                    const ukVoice = voices.find(v => v.lang === 'en-GB');
+                    const ukVoice = window.speechSynthesis.getVoices().find(v => v.lang === 'en-GB');
                     if (ukVoice) utterance.voice = ukVoice;
                     window.speechSynthesis.speak(utterance);
                 }
@@ -2598,10 +2571,7 @@
             document.getElementById('scorecard-modal').classList.remove('flex');
         }
 
-        // Initialize App
-        window.onload = () => {
-            initState();
-        };
+        window.onload = () => { initState(); };
     </script>
 </body>
 </html>
